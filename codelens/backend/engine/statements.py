@@ -1,3 +1,4 @@
+
 import ast
 
 from .errors import EngineError
@@ -14,6 +15,12 @@ def execute_assignment(node, runtime):
             "kind": "write",
             "name": target.id
         })
+        return
+
+    if isinstance(target, ast.Subscript):
+        reference = evaluate_expression(target.value, runtime)
+        index = evaluate_expression(target.slice, runtime)
+        runtime.write_index(reference, index, value, target)
         return
 
     raise EngineError(
