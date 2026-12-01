@@ -18,7 +18,7 @@ The API and TypeScript types use `schemaVersion: 1`. This stage contains only in
 }
 ```
 
-This response is for an empty source string. Nonempty expressions and assignments currently stop with `IMPLEMENTATION_REQUIRED`. Once the learner implements them, statement snapshots contain the environment and heap after each successful statement. Semicolon-separated statements can share a source line.
+This response is for an empty source string. Literal expression statements now complete. Assignments still stop with `IMPLEMENTATION_REQUIRED`; the learner has added other expression branches that await focused verification. Once the learner implements them, statement snapshots contain the environment and heap after each successful statement. Semicolon-separated statements can share a source line.
 
 Status is `completed`, `error`, or `limit`. On failure, both the response and its terminal snapshot contain a diagnostic with `code`, `message`, `hint`, and nullable one-based `line`/`column`. The terminal state is the last successfully committed state. Parser errors may have no location; AST locations are converted from byte offsets to character columns.
 

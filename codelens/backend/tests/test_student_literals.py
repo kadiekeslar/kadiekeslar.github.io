@@ -7,9 +7,6 @@ from engine.expressions import evaluate_expression
 from engine.parser import parse_source
 from engine.values import Runtime
 
-pytestmark = pytest.mark.student
-
-
 @pytest.mark.parametrize("source,expected", [
     ("0", {"kind": "int", "value": 0}),
     ("7", {"kind": "int", "value": 7}),

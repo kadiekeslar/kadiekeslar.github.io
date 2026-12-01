@@ -2,7 +2,7 @@
 
 CodeLens will let visual learners edit Python and see variables and memory change through SVG diagrams. This milestone provides the backend infrastructure and the frontend API contract. There is no visual interface or deployed application yet.
 
-**Expression evaluation and assignment are intentionally unfinished for you to implement.** Submitting `x = 1` currently returns an `IMPLEMENTATION_REQUIRED` diagnostic. An empty or comment-only program completes. The parser recognizes a small language; recognition does not mean evaluation is implemented.
+**Expression evaluation is learner-authored work in progress; assignment is still intentionally unfinished.** Submitting `x = 1` currently returns an `IMPLEMENTATION_REQUIRED` diagnostic. An empty or comment-only program completes. The parser recognizes a small language; recognition does not mean evaluation is implemented.
 
 ## Run locally
 
@@ -36,7 +36,7 @@ python -m pytest -q
 python -m pytest --run-student tests/test_student_engine.py -q
 ```
 
-The first command tests the infrastructure and explicitly skips the learner acceptance tests. The second enables those tests: they are expected to fail until your implementation is ready. Skipped tests do not count as completed expression/assignment support. To work incrementally, use `-k integer_expression` or another test name. Add your own tests as you implement each case.
+The first command tests the infrastructure and the completed literal checkpoint; it explicitly skips the remaining learner acceptance tests. The second enables those tests: they are expected to fail until your implementation is ready. Skipped tests do not count as completed expression/assignment support. To work incrementally, use `-k integer_expression` or another test name. Add your own tests as you implement each case.
 
 The frontend currently contains only types, an API client, and reserved folders. From the repository root, with Node.js and npm installed, run:
 

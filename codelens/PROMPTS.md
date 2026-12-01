@@ -161,3 +161,19 @@ Reviewed the repository tree and checked that the planned change adds only the t
 - Default suite: 75 passed, 22 learner checks explicitly skipped.
 - Enabled literal checkpoint: seven expected failures at `IMPLEMENTATION_REQUIRED` before any learner edits. These are acceptance targets, not completed functionality.
 - Teaching checkpoint commit: `test: prepare learner literal checkpoint and contribution log` (see Git history).
+
+
+## Prompt 005 on December 1 2026
+
+### Original request
+
+> try that
+
+### Verification of learner work
+
+- Checked GitHub and pulled learner commit `66678bbb7232c14daca9102034687bb22efa1211` ("code i wrote myself"). The learner modified expressions.py, including Constant, Name, BinOp, UnaryOp, List, and Subscript branches. Assignment is still the original placeholder.
+- Stayed on the literal checkpoint: all seven focused checks passed, including unchanged memory and source-aligned snapshots. Broader branches remain pending their own focused verification.
+- The default suite initially had one obsolete test failure because it required `1 + 2` to remain unimplemented. Changed that infrastructure test to inject a pending-function test double and verify error reporting independently of learner progress.
+- Promoted the seven completed literal checks into default regression testing. Updated suite: 82 passed, 15 remaining learner checks explicitly skipped.
+- Updated CONTRIBUTIONS.md with code provenance, verified scope, and assistance. No learner-owned engine code was changed by the assistant. No learner-authored reflection or personal tests have been recorded yet.
+- Follow-up commit: `test: verify learner literals and record contribution` (see Git history).

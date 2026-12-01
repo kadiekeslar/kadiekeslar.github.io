@@ -18,7 +18,12 @@ def test_empty_program_completes_with_initial_and_terminal_snapshots():
 
 
 @pytest.mark.parametrize("source", ["x = 1", "1 + 2"])
-def test_unimplemented_parts_are_explicit(source):
+def test_implementation_required_errors_are_reported(source, monkeypatch):
+    # Test error reporting without requiring learner functions to stay unfinished.
+    def pending(node, runtime):
+        raise EngineError("IMPLEMENTATION_REQUIRED", "Test placeholder", "Test only", node)
+    monkeypatch.setattr(expressions, "evaluate_node", pending)
+    monkeypatch.setattr(statements, "execute_assignment", pending)
     result = execute(source)
     assert result["status"] == "error"
     assert result["diagnostic"]["code"] == "IMPLEMENTATION_REQUIRED"

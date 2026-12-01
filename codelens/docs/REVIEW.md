@@ -34,3 +34,10 @@ The learner must implement and test expression evaluation and assignment, add th
 Process isolation, parent-enforced timeouts, concurrency caps, and hosting checks remain prerequisites for a public API. Current cooperative checks and loop rejection are suitable for this local scaffold; this is not a deployed sandbox. Calls, control flow, append, Node objects, React/SVG rendering, browser playback tests, CI, and public deployment remain later milestones.
 
 The API client checks the response version and snapshot-array presence, not the entire JSON structure. Full boundary validation and frontend behavior tests should be added when the interface consumes real traces. No public smoke test or live URL exists yet.
+
+
+## Learner literal checkpoint follow-up
+
+Reviewed the literal branch in learner commit `66678bbb7232c14daca9102034687bb22efa1211`. All seven focused checks passed; they verify tagged values, unchanged variables/heap, evaluation ticks, and snapshot source lines. Promoted those checks into the default suite.
+
+One infrastructure test was obsolete: it assumed arithmetic must always return IMPLEMENTATION_REQUIRED. The test now injects a test double to verify that diagnostic contract without depending on unfinished production functions. Updated default results: 82 passed, 15 skipped. No learner engine implementation was edited. Other expression branches await focused verification; assignment remains unfinished. Runtime helper calls currently omit the AST node, which can remove locations from helper-generated errors; cover this in the next diagnostic-focused checkpoint.
