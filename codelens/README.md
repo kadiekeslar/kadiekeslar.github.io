@@ -1,12 +1,12 @@
 # CodeLens
 
-CodeLens will let visual learners edit Python and see variables and memory change through SVG diagrams. This milestone provides the backend infrastructure and the frontend API contract. There is no visual interface or deployed application yet.
+CodeLens helps visual learners understand Python by watching variables, arrays, and memory references change. The React editor and SVG visualization now use the real Flask/AST execution engine. Everything runs locally; a public deployment has not been created yet.
 
-**Expression evaluation and name assignments are implemented and tested. Array-index assignments remain the next learner task.** Submitting `x = 1` now completes and records its variable write. The parser accepts index-write syntax, but execution still reports IMPLEMENTATION_REQUIRED for that target.
+The learner implemented expression evaluation and both name/index assignments. The assistant provided infrastructure, tests, guidance, and the first frontend. See [CONTRIBUTIONS.md](docs/CONTRIBUTIONS.md) and [PROMPTS.md](PROMPTS.md) for the assistance record.
 
 ## Run locally
 
-Use Python 3.11 or newer. From the repository root:
+Use Python 3.11+ and a supported Node release (Node 24.15+ recommended; tested locally with Python 3.14.7 and Node 24.20.0). From the repository root, start the backend:
 
 ```sh
 cd codelens/backend
@@ -16,75 +16,75 @@ python -m pip install -e '.[test]'
 python -m flask --app app:create_app run --host 127.0.0.1 --port 5001
 ```
 
-From another terminal:
-
-```sh
-curl http://127.0.0.1:5001/api/health
-curl -X POST http://127.0.0.1:5001/api/execute \
-  -H 'Content-Type: application/json' \
-  -d '{"source":"x = 1"}'
-```
-
-The second request should return HTTP 200 with status completed, a statement snapshot containing x=1, and a complete event. Try `{"source":""}` for a completed trace or `{"source":"import os"}` for a rejected program. See [the trace contract](docs/TRACE_SCHEMA.md).
-
-## Test
-
-From `codelens/backend`, with the virtual environment active:
-
-```sh
-python -m pytest -q
-python -m pytest --run-student tests/test_student_index_assignments.py -q
-```
-
-The first command tests infrastructure, expressions, and completed name assignments. Only pending index-write targets are skipped. The second enables the 11 new index-write exercises: the baseline has 10 expected failures and one passing RHS-failure-order check. To work incrementally, use -k index_assignment_updates or another test name. Add meaningful tests of your own.
-
-The frontend currently contains only types, an API client, and reserved folders. From the repository root, with Node.js and npm installed, run:
+In a second terminal, from the repository root:
 
 ```sh
 cd codelens/frontend
 npm ci
-npm run typecheck
+npm run dev
 ```
 
-There is no frontend start/build command yet. React and the SVG interface come in a later milestone.
+Open http://127.0.0.1:5173/. Choose an example or edit Python, click Run code, then use Next/Previous, Play/Pause, Reset, speed, or the step slider. The initial frame is memory before execution. Select a variable or array cell to inspect its exact value and aliases. Editing invalidates the old trace; Run again to see the new program.
 
-Name assignment checkpoint complete: all 12 focused checks passed, including references, write events, and snapshots. The default suite now has 187 passed and 12 pending index-write targets skipped. All completed expression/name checks run by default. See [the review](docs/REVIEW.md) and [the next array-index exercise](docs/INDEX_ASSIGNMENT_CHECKPOINT.md).
+The Vite dev server proxies /api to Flask on port 5001. No permissive CORS configuration is needed locally. See frontend/.env.example for an optional separate API origin or different local backend port. Build-time VITE_ configuration is public, so never put secrets there.
 
-## Engine structure
+## What works
+
+- Editable Python with line numbers and the selected statement/error line highlighted.
+- Variables drawn as boxes, arrays as indexed cells, and stable reference arrows for aliases, nested lists, and cycles.
+- Real execution snapshots, forward/backward playback, read/write emphasis, short value transitions, and reduced-motion support.
+- Editable examples for variables, shared arrays, nested lists, and an index bug.
+- Helpful error messages, error inspection, preserved last-valid memory, and stale-request protection.
+- Zoomable/scrollable SVG workspace; desktop editor-left/visualization-right layout and stacked narrow-screen layout.
+
+Snapshots describe state after the highlighted operation. Selecting an earlier snapshot replays saved state; it does not execute Python backward or call the API again.
+
+## Supported Python
+
+Integers, booleans, strings, None, name reads/writes, integer + - * // %, unary signs, list literals, nested lists, positive/negative/computed indexes, and index assignments. Booleans are separate from arithmetic integers. Assigning b = a shares a list reference; updating a cell updates that one heap object.
+
+Calls, imports, attributes, slicing, chained/destructured/augmented assignments, floats, dictionaries, conditions, loops, functions, classes, append/len/print, and linked lists are not supported yet. Unsupported syntax is rejected before execution. The original broader scope remains in [SPEC.md](SPEC.md).
+
+## Test and build
+
+From codelens/backend with the virtual environment active:
+
+```sh
+python -m pytest -q -ra
+```
+
+All completed learner checks now run by default: 204 backend tests pass with no skips. The legacy --run-student option is a no-op retained for old commands.
+
+From codelens/frontend:
+
+```sh
+npm run typecheck
+npm test
+npm run build
+```
+
+The frontend has 21 tests for contract validation, API handling, playback, source edits/stale responses, SVG values/references/cycles, and diagnostics. Five fixtures generated through the actual Flask endpoint are shared by Python and React tests, so API drift fails the backend checks. Type checking and the production Vite build pass.
+
+[The CodeLens Actions workflow](https://github.com/kadiekeslar/kadiekeslar.github.io/actions/workflows/codelens-tests.yml) runs backend checks on Python 3.11/3.14 and frontend tests/typecheck/build on Node 24. It is scoped to CodeLens paths; existing portfolio pages and workflows are preserved. See [REVIEW.md](docs/REVIEW.md) for recorded verification and [FRONTEND_READINESS.md](docs/FRONTEND_READINESS.md) for the integration review.
+
+## Architecture
 
 ```text
-backend/app.py                  Flask factory, request cap, HTTP errors
-backend/api/routes.py           Health and execution endpoints
-backend/engine/parser.py        AST parsing and strict allowlist validation
-backend/engine/interpreter.py   Statement sequencing, rollback, and snapshots
-backend/engine/expressions.py   Completed learner expression evaluator
-backend/engine/statements.py    Completed name writes; YOUR index-write task
-backend/engine/values.py        Tagged scalars, list heap, identity, and budgets
-backend/engine/snapshots.py     Detached JSON-ready snapshots
-backend/engine/errors.py       Diagnostic codes and source locations
-backend/engine/limits.py       Centralized resource defaults
-backend/tests/                 Infrastructure and learner acceptance tests
-frontend/src/types/trace.ts     Frontend trace contract
-frontend/src/api/client.ts      Future interface's HTTP boundary
-examples/                      Programs for your acceptance tests
+React editor -> POST /api/execute -> Flask validation -> AST interpreter
+                                                        |
+React playback <- versioned JSON trace <- immutable memory snapshots
+       |
+SVG variables, list cells, and reference arrows
 ```
 
-The engine has no Flask, React, or SVG dependency. Each request creates a fresh runtime. The environment maps names to tagged values; lists live in the heap and variables point to them by stable ID. Snapshots are recorded after successful statements, so backward playback will select existing state rather than rerun code.
+backend/engine/expressions.py and statements.py contain the learner's interpreter rules. values.py owns tagged scalars and the list heap; snapshots.py detaches history; parser.py rejects unsupported syntax. The engine has no Flask or SVG dependency. The HTTP boundary is backend/api/routes.py.
 
-## Current language boundary
+Frontend src/api/client.ts validates responses, playback/usePlayback.ts selects saved states, components/CodeEditor.tsx manages source/highlighting, and visualization/ contains layout/rendering. Types are in src/types/trace.ts. Source-code examples contain no animation instructions. Read [TRACE_SCHEMA.md](docs/TRACE_SCHEMA.md) for the wire contract.
 
-The parser accepts single-target assignments, scalar literals (integer, boolean, string, None), name reads, integer `+`, `-`, `*`, `//`, `%`, unary signs, list literals, integer indexing, and index assignment. Expressions and name assignments are executable now; index assignments remain a learner implementation task. Boolean arithmetic is deliberately rejected by the evaluator. Normal Python precedence comes from the AST.
+## Limits and deployment
 
-Calls, imports, attributes, slicing, chained/destructured/augmented assignments, floats, dictionaries, conditions, loops, functions, classes, and linked lists are rejected before execution. List append is deferred. Comments and empty input are accepted. This stage never runs submitted source with `exec` or `eval`.
+Limits include 8 KiB source, 32 KiB request body, 2,000 AST nodes, depth 50, 10,000 evaluator ticks, a cooperative two-second deadline, 200 heap objects, 200 list items, 1,000-character strings, 500 snapshots, and approximately 2 MiB of snapshot data. Integers are limited to 53 bits so JavaScript preserves their exact value. Submitted source is never run through exec or eval. Loops are currently rejected entirely.
 
-Limits include 8 KiB source, 32 KiB request body, 2,000 AST nodes, depth 50, 10,000 evaluator ticks, a cooperative two-second deadline, 200 heap objects, 200 list items, 1,000-character strings, 500 snapshots, and a 2 MiB trace budget. Integers are currently limited to 53 bits so JSON numbers remain exact in JavaScript. The original spec's 256-bit goal would need a decimal-string wire encoding before expansion.
+This is a local integration build. Before exposing the API publicly, implement the isolated worker, external timeout, bounded concurrency, and hosting checks in the spec. GitHub Pages can serve a frontend build but cannot run Flask. A production backend host, static serving/API routing, explicit CORS if origins differ, and public smoke tests are still required. No live deployed URL exists yet.
 
-This milestone is for local development. A parent-enforced execution worker timeout, concurrency bounds, and hosting verification are still required before public deployment. Cooperative checks and AST validation are not a process sandbox. Loops are rejected entirely in this stage.
-
-## Your contribution and next steps
-
-Start with [the engine walkthrough](docs/ENGINE_WALKTHROUGH.md). It explains the AST, gives implementation checkpoints, and asks you to predict traces. The expression evaluator is now verified learner work. Name assignment is also verified learner work; index targets still reach the placeholder error. Continue with the index-assignment guide. Write your code and add meaningful tests before we connect the visual interface.
-
-The assistant provided infrastructure, tests, and documentation. Record your actual implementation and reasoning here as you complete the exercises. [PROMPTS.md](PROMPTS.md) tracks assistance; [REVIEW.md](docs/REVIEW.md) records the stage review. [SPEC.md](SPEC.md) contains the broader eight-hour plan.
-
-GitHub Actions and deployment remain later milestones. No portfolio files or existing workflows are changed by this stage. Eventually a dedicated repository-root CodeLens workflow will run backend tests and frontend checks; a public app must pass those checks and the deployment smoke tests. GitHub Pages cannot host Flask; the spec describes the separate-backend and single-service options. No live app URL exists yet.
+Remaining original-release work includes linked lists and other deferred language features, learner-authored tests/reflection, production execution isolation, and deployment. The engine walkthrough and completed assignment guides remain available under docs/ as learning records.

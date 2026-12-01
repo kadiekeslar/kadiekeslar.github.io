@@ -1,11 +1,8 @@
-"""Next learner exercise: mutate list entries through the existing runtime helper."""
+"""Completed index-assignment regressions using the learner's implementation."""
 
 import pytest
 
 from engine import execute
-
-pytestmark = pytest.mark.student
-
 
 @pytest.mark.parametrize("index,expected", [("0", [9, 2]), ("-1", [1, 9])])
 def test_index_assignment_updates_the_existing_heap_object(index, expected):

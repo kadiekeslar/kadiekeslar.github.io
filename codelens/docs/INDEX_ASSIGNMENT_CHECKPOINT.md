@@ -1,5 +1,7 @@
 # Implementing array index assignments
 
+Completed learning checkpoint: learner commit 500a517 passed the index-assignment tests. The explanation below records the guidance received; all completed tests now run by default.
+
 Name assignment passed all 12 focused checks in learner commit `1426307`. Fourteen broader engine checks also passed; only the old index-write exercise remained unfinished. Name writes, RHS reads, shared references, and detached snapshots are verified. This exercise adds list mutation without replacing the learner's existing assignment code.
 
 ## Where to work
@@ -42,4 +44,4 @@ From codelens/backend with the virtual environment active:
 python -m pytest --run-student tests/test_student_index_assignments.py -q
 ```
 
-There are 11 new assistant-authored targets. They remain opt-in until implemented. One earlier index-write target also remains skipped in test_student_engine.py. Start with a[0] = 9, then cover negative/computed indexes, aliases, invalid types/bounds, and rollback. Add a meaningful test of your own and record your own explanation; do not claim the assistant-authored test suite as personal test implementation.
+All 11 assistant-authored targets and the earlier index-write regression now pass and run by default after learner commit 500a517. Start with a[0] = 9, then cover negative/computed indexes, aliases, invalid types/bounds, and rollback. Add a meaningful test of your own and record your own explanation; do not claim the assistant-authored test suite as personal test implementation.

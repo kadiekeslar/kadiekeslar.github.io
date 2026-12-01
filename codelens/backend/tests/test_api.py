@@ -6,7 +6,9 @@ import pytest
 def test_health_is_honest_about_stage(client):
     response = client.get("/api/health")
     assert response.status_code == 200
-    assert response.json["learnerImplementationRequired"] is True
+    assert response.json["learnerImplementationRequired"] is False
+    assert response.json["schemaVersion"] == 1
+    assert response.json["concepts"] == ["variables", "arrays"]
 
 
 def test_execute_contract(client):

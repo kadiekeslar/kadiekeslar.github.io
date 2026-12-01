@@ -1,4 +1,4 @@
-"""Completed engine regressions plus the explicitly pending index-write exercise."""
+"""Completed learner engine regressions; every check runs by default."""
 
 import pytest
 
@@ -32,8 +32,7 @@ def test_list_creation_alias_and_read():
     assert state["environment"]["x"]["value"] == 4
 
 
-@pytest.mark.student
-def test_list_index_assignment_is_next_exercise():
+def test_list_index_assignment_preserves_aliases_and_earlier_snapshots():
     result = execute("a = [1]\nb = a\na[0] = 9")
     assert result["status"] == "completed", result["diagnostic"]
     first, final = result["snapshots"][1], result["snapshots"][-1]

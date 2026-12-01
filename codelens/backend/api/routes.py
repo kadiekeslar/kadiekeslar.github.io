@@ -7,7 +7,8 @@ api = Blueprint("api", __name__)
 
 @api.get("/health")
 def health():
-    return {"status": "ok", "stage": "engine-scaffold", "learnerImplementationRequired": True}
+    return {"status": "ok", "stage": "variables-arrays", "learnerImplementationRequired": False,
+            "schemaVersion": 1, "concepts": ["variables", "arrays"]}
 
 
 @api.post("/execute")

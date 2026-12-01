@@ -19,4 +19,3 @@ py-modules = ["app"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-markers = ["student: acceptance tests for learner-owned expression and assignment work"]

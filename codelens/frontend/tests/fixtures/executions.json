@@ -1,0 +1,654 @@
+{
+  "variables": {
+    "source": "x = 2\ny = x + 3\nx = y",
+    "trace": {
+      "schemaVersion": 1,
+      "status": "completed",
+      "snapshots": [
+        {
+          "step": 0,
+          "event": "initial",
+          "line": null,
+          "column": null,
+          "environment": {},
+          "heap": {},
+          "changes": [],
+          "stdout": "",
+          "diagnostic": null
+        },
+        {
+          "step": 1,
+          "event": "statement",
+          "line": 1,
+          "column": 1,
+          "environment": {
+            "x": {
+              "kind": "int",
+              "value": 2
+            }
+          },
+          "heap": {},
+          "changes": [
+            {
+              "kind": "write",
+              "name": "x"
+            }
+          ],
+          "stdout": "",
+          "diagnostic": null
+        },
+        {
+          "step": 2,
+          "event": "statement",
+          "line": 2,
+          "column": 1,
+          "environment": {
+            "x": {
+              "kind": "int",
+              "value": 2
+            },
+            "y": {
+              "kind": "int",
+              "value": 5
+            }
+          },
+          "heap": {},
+          "changes": [
+            {
+              "kind": "read",
+              "name": "x"
+            },
+            {
+              "kind": "write",
+              "name": "y"
+            }
+          ],
+          "stdout": "",
+          "diagnostic": null
+        },
+        {
+          "step": 3,
+          "event": "statement",
+          "line": 3,
+          "column": 1,
+          "environment": {
+            "x": {
+              "kind": "int",
+              "value": 5
+            },
+            "y": {
+              "kind": "int",
+              "value": 5
+            }
+          },
+          "heap": {},
+          "changes": [
+            {
+              "kind": "read",
+              "name": "y"
+            },
+            {
+              "kind": "write",
+              "name": "x"
+            }
+          ],
+          "stdout": "",
+          "diagnostic": null
+        },
+        {
+          "step": 4,
+          "event": "complete",
+          "line": null,
+          "column": null,
+          "environment": {
+            "x": {
+              "kind": "int",
+              "value": 5
+            },
+            "y": {
+              "kind": "int",
+              "value": 5
+            }
+          },
+          "heap": {},
+          "changes": [],
+          "stdout": "",
+          "diagnostic": null
+        }
+      ],
+      "diagnostic": null
+    }
+  },
+  "arrays": {
+    "source": "values = [3, 1, 4]\nother = values\nvalues[1] = 9\nlast = other[-1]",
+    "trace": {
+      "schemaVersion": 1,
+      "status": "completed",
+      "snapshots": [
+        {
+          "step": 0,
+          "event": "initial",
+          "line": null,
+          "column": null,
+          "environment": {},
+          "heap": {},
+          "changes": [],
+          "stdout": "",
+          "diagnostic": null
+        },
+        {
+          "step": 1,
+          "event": "statement",
+          "line": 1,
+          "column": 1,
+          "environment": {
+            "values": {
+              "kind": "ref",
+              "id": "o1"
+            }
+          },
+          "heap": {
+            "o1": {
+              "kind": "list",
+              "items": [
+                {
+                  "kind": "int",
+                  "value": 3
+                },
+                {
+                  "kind": "int",
+                  "value": 1
+                },
+                {
+                  "kind": "int",
+                  "value": 4
+                }
+              ]
+            }
+          },
+          "changes": [
+            {
+              "kind": "allocate",
+              "objectId": "o1"
+            },
+            {
+              "kind": "write",
+              "name": "values"
+            }
+          ],
+          "stdout": "",
+          "diagnostic": null
+        },
+        {
+          "step": 2,
+          "event": "statement",
+          "line": 2,
+          "column": 1,
+          "environment": {
+            "values": {
+              "kind": "ref",
+              "id": "o1"
+            },
+            "other": {
+              "kind": "ref",
+              "id": "o1"
+            }
+          },
+          "heap": {
+            "o1": {
+              "kind": "list",
+              "items": [
+                {
+                  "kind": "int",
+                  "value": 3
+                },
+                {
+                  "kind": "int",
+                  "value": 1
+                },
+                {
+                  "kind": "int",
+                  "value": 4
+                }
+              ]
+            }
+          },
+          "changes": [
+            {
+              "kind": "read",
+              "name": "values"
+            },
+            {
+              "kind": "write",
+              "name": "other"
+            }
+          ],
+          "stdout": "",
+          "diagnostic": null
+        },
+        {
+          "step": 3,
+          "event": "statement",
+          "line": 3,
+          "column": 1,
+          "environment": {
+            "values": {
+              "kind": "ref",
+              "id": "o1"
+            },
+            "other": {
+              "kind": "ref",
+              "id": "o1"
+            }
+          },
+          "heap": {
+            "o1": {
+              "kind": "list",
+              "items": [
+                {
+                  "kind": "int",
+                  "value": 3
+                },
+                {
+                  "kind": "int",
+                  "value": 9
+                },
+                {
+                  "kind": "int",
+                  "value": 4
+                }
+              ]
+            }
+          },
+          "changes": [
+            {
+              "kind": "read",
+              "name": "values"
+            },
+            {
+              "kind": "write",
+              "objectId": "o1",
+              "index": 1
+            }
+          ],
+          "stdout": "",
+          "diagnostic": null
+        },
+        {
+          "step": 4,
+          "event": "statement",
+          "line": 4,
+          "column": 1,
+          "environment": {
+            "values": {
+              "kind": "ref",
+              "id": "o1"
+            },
+            "other": {
+              "kind": "ref",
+              "id": "o1"
+            },
+            "last": {
+              "kind": "int",
+              "value": 4
+            }
+          },
+          "heap": {
+            "o1": {
+              "kind": "list",
+              "items": [
+                {
+                  "kind": "int",
+                  "value": 3
+                },
+                {
+                  "kind": "int",
+                  "value": 9
+                },
+                {
+                  "kind": "int",
+                  "value": 4
+                }
+              ]
+            }
+          },
+          "changes": [
+            {
+              "kind": "read",
+              "name": "other"
+            },
+            {
+              "kind": "read",
+              "objectId": "o1",
+              "index": 2
+            },
+            {
+              "kind": "write",
+              "name": "last"
+            }
+          ],
+          "stdout": "",
+          "diagnostic": null
+        },
+        {
+          "step": 5,
+          "event": "complete",
+          "line": null,
+          "column": null,
+          "environment": {
+            "values": {
+              "kind": "ref",
+              "id": "o1"
+            },
+            "other": {
+              "kind": "ref",
+              "id": "o1"
+            },
+            "last": {
+              "kind": "int",
+              "value": 4
+            }
+          },
+          "heap": {
+            "o1": {
+              "kind": "list",
+              "items": [
+                {
+                  "kind": "int",
+                  "value": 3
+                },
+                {
+                  "kind": "int",
+                  "value": 9
+                },
+                {
+                  "kind": "int",
+                  "value": 4
+                }
+              ]
+            }
+          },
+          "changes": [],
+          "stdout": "",
+          "diagnostic": null
+        }
+      ],
+      "diagnostic": null
+    }
+  },
+  "bounds_error": {
+    "source": "values = [3, 1, 4]\nvalues[3] = 9",
+    "trace": {
+      "schemaVersion": 1,
+      "status": "error",
+      "snapshots": [
+        {
+          "step": 0,
+          "event": "initial",
+          "line": null,
+          "column": null,
+          "environment": {},
+          "heap": {},
+          "changes": [],
+          "stdout": "",
+          "diagnostic": null
+        },
+        {
+          "step": 1,
+          "event": "statement",
+          "line": 1,
+          "column": 1,
+          "environment": {
+            "values": {
+              "kind": "ref",
+              "id": "o1"
+            }
+          },
+          "heap": {
+            "o1": {
+              "kind": "list",
+              "items": [
+                {
+                  "kind": "int",
+                  "value": 3
+                },
+                {
+                  "kind": "int",
+                  "value": 1
+                },
+                {
+                  "kind": "int",
+                  "value": 4
+                }
+              ]
+            }
+          },
+          "changes": [
+            {
+              "kind": "allocate",
+              "objectId": "o1"
+            },
+            {
+              "kind": "write",
+              "name": "values"
+            }
+          ],
+          "stdout": "",
+          "diagnostic": null
+        },
+        {
+          "step": 2,
+          "event": "error",
+          "line": 2,
+          "column": 1,
+          "environment": {
+            "values": {
+              "kind": "ref",
+              "id": "o1"
+            }
+          },
+          "heap": {
+            "o1": {
+              "kind": "list",
+              "items": [
+                {
+                  "kind": "int",
+                  "value": 3
+                },
+                {
+                  "kind": "int",
+                  "value": 1
+                },
+                {
+                  "kind": "int",
+                  "value": 4
+                }
+              ]
+            }
+          },
+          "changes": [],
+          "stdout": "",
+          "diagnostic": {
+            "code": "INDEX_OUT_OF_RANGE",
+            "message": "Index 3 is outside a list of length 3.",
+            "hint": "Use an index within the list's bounds.",
+            "line": 2,
+            "column": 1
+          }
+        }
+      ],
+      "diagnostic": {
+        "code": "INDEX_OUT_OF_RANGE",
+        "message": "Index 3 is outside a list of length 3.",
+        "hint": "Use an index within the list's bounds.",
+        "line": 2,
+        "column": 1
+      }
+    }
+  },
+  "syntax_error": {
+    "source": "x =",
+    "trace": {
+      "schemaVersion": 1,
+      "status": "error",
+      "snapshots": [
+        {
+          "step": 0,
+          "event": "initial",
+          "line": null,
+          "column": null,
+          "environment": {},
+          "heap": {},
+          "changes": [],
+          "stdout": "",
+          "diagnostic": null
+        },
+        {
+          "step": 1,
+          "event": "error",
+          "line": 1,
+          "column": 4,
+          "environment": {},
+          "heap": {},
+          "changes": [],
+          "stdout": "",
+          "diagnostic": {
+            "code": "SYNTAX_ERROR",
+            "message": "invalid syntax",
+            "hint": "Check punctuation and indentation near this location.",
+            "line": 1,
+            "column": 4
+          }
+        }
+      ],
+      "diagnostic": {
+        "code": "SYNTAX_ERROR",
+        "message": "invalid syntax",
+        "hint": "Check punctuation and indentation near this location.",
+        "line": 1,
+        "column": 4
+      }
+    }
+  },
+  "cycle": {
+    "source": "a = [None]\na[0] = a",
+    "trace": {
+      "schemaVersion": 1,
+      "status": "completed",
+      "snapshots": [
+        {
+          "step": 0,
+          "event": "initial",
+          "line": null,
+          "column": null,
+          "environment": {},
+          "heap": {},
+          "changes": [],
+          "stdout": "",
+          "diagnostic": null
+        },
+        {
+          "step": 1,
+          "event": "statement",
+          "line": 1,
+          "column": 1,
+          "environment": {
+            "a": {
+              "kind": "ref",
+              "id": "o1"
+            }
+          },
+          "heap": {
+            "o1": {
+              "kind": "list",
+              "items": [
+                {
+                  "kind": "none"
+                }
+              ]
+            }
+          },
+          "changes": [
+            {
+              "kind": "allocate",
+              "objectId": "o1"
+            },
+            {
+              "kind": "write",
+              "name": "a"
+            }
+          ],
+          "stdout": "",
+          "diagnostic": null
+        },
+        {
+          "step": 2,
+          "event": "statement",
+          "line": 2,
+          "column": 1,
+          "environment": {
+            "a": {
+              "kind": "ref",
+              "id": "o1"
+            }
+          },
+          "heap": {
+            "o1": {
+              "kind": "list",
+              "items": [
+                {
+                  "kind": "ref",
+                  "id": "o1"
+                }
+              ]
+            }
+          },
+          "changes": [
+            {
+              "kind": "read",
+              "name": "a"
+            },
+            {
+              "kind": "read",
+              "name": "a"
+            },
+            {
+              "kind": "write",
+              "objectId": "o1",
+              "index": 0
+            }
+          ],
+          "stdout": "",
+          "diagnostic": null
+        },
+        {
+          "step": 3,
+          "event": "complete",
+          "line": null,
+          "column": null,
+          "environment": {
+            "a": {
+              "kind": "ref",
+              "id": "o1"
+            }
+          },
+          "heap": {
+            "o1": {
+              "kind": "list",
+              "items": [
+                {
+                  "kind": "ref",
+                  "id": "o1"
+                }
+              ]
+            }
+          },
+          "changes": [],
+          "stdout": "",
+          "diagnostic": null
+        }
+      ],
+      "diagnostic": null
+    }
+  }
+}

@@ -1,6 +1,6 @@
 # CodeLens backend scaffold review
 
-Current status: expression diagnostic findings resolved in learner commit `86591ae`; name assignment passed in learner commit `1426307`; array-index assignment is the active unfinished exercise. Historical results below describe earlier checkpoints.
+Current status: expression diagnostic findings resolved in learner commit `86591ae`; name assignment passed in learner commit `1426307`; array-index assignment passed in learner commit 500a517; the first variables/arrays React interface is connected locally. Historical results below describe earlier checkpoints.
 
 Date: December 1, 2026. Reviewed the stage working tree based on commit `fd099a7ce40e7b19927e7f8e370376df53da3d59`. This review is included in the commit titled `feat: scaffold CodeLens backend and learner engine tasks`; use Git history for that resulting commit's hash.
 
@@ -98,3 +98,30 @@ The initial default suite had two failures in test_api.py: stale assertions expe
 | Whitespace check | Passed before commit |
 
 Removed the student marker from completed name tests and from the older engine file except its single pending index test. The index guide explains AST target fields, reuse of the already computed RHS, evaluation order, tagged reference/index inputs, runtime.write_index, object-cell changes, and rollback. It contains no completed function implementation. No new implementation issue was found in the name-assignment scope; index writes, public isolation, UI, CI, and deployment remain pending.
+
+
+## Array assignments and first React integration review
+
+Reviewed learner commit `500a517eeb3ede86985b04efaef4cc666eb5bb41`. All 38 remaining assignment tests and all 199 prior backend tests passed before frontend changes. Enabled every completed test by default and removed the automatic skip hook. The assistant left expressions.py and statements.py unchanged. Shared references, negative/computed indexes, invalid-target diagnostics, writes, snapshots, and rollback passed.
+
+Built the local React/SVG interface after the user's explicit follow-up to start it now. Reviewed SPEC.md against the API, memory representation, trace timing, diagnostics, and frontend types; recorded results in FRONTEND_READINESS.md. Added runtime response validation and five real-API fixtures checked by both suites. Updated Flask health status and insertion-order JSON serialization without changing interpreter rules.
+
+| Check | Result |
+| --- | --- |
+| Remaining assignment suite with legacy opt-in flag | 38 passed |
+| Original backend suite before frontend integration | 199 passed |
+| Final backend suite including shared contract fixtures | 204 passed, no skips |
+| React/client/playback/visualization tests | 21 passed |
+| TypeScript checking and production Vite build | Passed |
+| Local HTTP/Vite proxy smoke | HTTP 200; real shared-reference mutation verified |
+| Live browser desktop | Edited source reached backend, cell changed to 42, two aliases shared one array, backward step restored 20, bounds error preserved state and highlighted line |
+| Narrow-screen UI | Playback buttons adjusted to a readable two-row layout; verified at 390px |
+| Diff and whitespace | Checked before commit; no learner engine-rule changes or portfolio page edits |
+
+Coverage includes forward/backward bounds, reset, play/pause/speed/end stopping, editing invalidation, stale-response rejection, reference/cycle rendering, selection, diagnostics, malformed responses, safe integers, and actual API fixture compatibility. The browser test used real Flask execution; frontend tests use the same API-generated fixtures rather than hand-authored animation frames.
+
+Fixed two integration findings: a test depended on arbitrary JSON alias order, and mobile playback buttons were crowded. Tests now assert alias membership; Flask preserves creation order for stable variable positions; narrow screens use a two-row button layout. Consecutive value writes restart their short transition, and reduced-motion disables animation. Errors from unavailable or unreadable backends are visible rather than replaced by fake results.
+
+The dedicated CodeLens GitHub Actions workflow runs backend jobs on Python 3.11/3.14 and frontend checks on Node 24. Local verification used Python 3.14.7 and Node 24.20.0. Remote results are available in the repository Actions workflow after push; local passing checks do not by themselves establish CI success.
+
+Remaining limits: this is a local integration build. No public API worker isolation, deployment, or deployed smoke test exists yet. Linked lists/Node, calls, loops, append/len/print and further renderer kinds remain outside the current subset. The learner still needs personal tests and reflection. CSS animation smoothness/reduced-motion were implemented and inspected structurally; no quantitative frame timing or exhaustive accessibility audit was performed.

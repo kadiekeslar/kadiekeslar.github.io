@@ -4,7 +4,7 @@ Only record work as personally implemented after the learner has written or mean
 
 ## Current checkpoint
 
-Expression evaluation passed all 85 focused checks after learner commit `86591aeb84be99dedc831b11e3c47e795275d5fd` fixed the seven runtime helper calls. All completed expression checks run by default. The assistant has not edited the learner's engine implementation. Name assignment also passed in learner commit `1426307`. The active exercise is now array-index assignment in `backend/engine/statements.py`; see INDEX_ASSIGNMENT_CHECKPOINT.md.
+Expression evaluation passed all 85 focused checks after learner commit `86591aeb84be99dedc831b11e3c47e795275d5fd` fixed the seven runtime helper calls. All completed expression checks run by default. The assistant has not edited the learner's engine implementation. Name assignment also passed in learner commit `1426307`. Array-index assignment passed in learner commit `500a517`; the supported variables/arrays engine is now verified. The assistant-built React/SVG frontend is the current integration milestone. Personal tests and reflection are still to be supplied by the learner.
 
 Run from `codelens/backend`, with the virtual environment active:
 
@@ -12,7 +12,7 @@ Run from `codelens/backend`, with the virtual environment active:
 python -m pytest --run-student tests/test_student_index_assignments.py -q
 ```
 
-All 12 name-assignment checks and 14 completed broader engine checks now run by default, alongside all 85 expression checks. Only the 12 pending index-write targets remain opt-in: 11 new checks and one earlier target.
+All 12 name-assignment checks and 14 completed broader engine checks now run by default, alongside all 85 expression checks. The 12 index-write targets now pass and run by default too; the automatic skip hook has been removed.
 
 ## Ownership and evidence
 
@@ -21,7 +21,7 @@ All 12 name-assignment checks and 14 completed broader engine checks now run by 
 | Literal evaluation | Seven focused checks passed | Commit 66678bb, evaluate_node Constant branch | Explanation, scalar helper, seven assistant-authored checks |
 | Variable reads | Focused checks passed, including error locations | Commits 66678bb and 86591ae | Existing read_name helper |
 | Name assignment | All 12 focused checks passed | Commit 1426307, execute_assignment Name branch | Walkthrough, environment/trace infrastructure, assistant-authored tests |
-| Index assignment | Active exercise; not implemented | None recorded yet | Runtime write_index helper, guide, and opt-in targets |
+| Index assignment | All remaining checks passed | Commit 500a517, execute_assignment Subscript branch | ChatGPT explanation of target fields, evaluation order and write_index signature; runtime helper and tests |
 | Arithmetic | Focused checks passed, including result-limit location | Commits 66678bb and 86591ae | Runtime helpers and broader acceptance targets |
 | Arrays | Expression/reference/diagnostic checks passed; assignment separate | Commits 66678bb and 86591ae | Heap/index helpers and broader acceptance targets |
 
@@ -35,7 +35,7 @@ After each checkpoint, record the exact functions changed, tests personally writ
 - Arithmetic: computed assignment values and last committed state on failure.
 - Arrays: stable IDs, aliases sharing one object, mutations appearing only in later snapshots, and invalid accesses preserving memory.
 
-The literal gate passed. Its real-interpreter test verifies initial, four statement, and complete events with the correct lines and empty environment/heap throughout. Name-assignment value changes and shared list references are verified. Mutation through array-index assignments is still pending and will be tested in the next gate.
+The literal gate passed. Its real-interpreter test verifies initial, four statement, and complete events with the correct lines and empty environment/heap throughout. Name-assignment value changes and shared list references are verified. Mutation through array-index assignments is now verified too, including negative/computed indexes, shared references, write events, old snapshots, invalid-target rollback, and RHS-first evaluation.
 
 
 ## Literal checkpoint verification on December 1 2026
@@ -73,3 +73,14 @@ Learner commit `1426307` implements RHS evaluation, Name target storage, name wr
 The broader engine file had 14 passing name-based checks and one expected index-write failure. The assistant promoted all 26 completed checks to default regression coverage, corrected two obsolete API expectations, and added an API snapshot/write-event check. Final default results: 187 passed, 12 pending index-write targets skipped.
 
 New index-write targets are assistant-authored: 10 currently fail at the pending branch and one failure-order check already passes due to the learner's correct RHS-first evaluation. The learner's next code goes in an ast.Subscript branch after the Name branch; use the existing value rather than evaluate the RHS twice. No learner-authored tests or reflection have been recorded yet.
+
+
+## Array assignments and first frontend verified
+
+The learner added the Subscript branch in commit `500a517eeb3ede86985b04efaef4cc666eb5bb41`, evaluating the target container/index and using runtime.write_index with the current target. All 38 remaining assignment checks and all 199 existing backend checks passed. The assistant did not rewrite expressions.py or statements.py.
+
+Assistance received from ChatGPT in this project includes step-by-step AST explanations, function contracts, hints about node fields, runtime helper signatures and small call examples, diagnosis of missing node arguments, prepared acceptance tests, test execution, review, and scaffold code. The name/index implementation commits are learner contributions made with that help; they should not be described as unaided. No additional outside-chat assistance details have been provided here, so no external prompts or answers are invented.
+
+The assistant then implemented the React editor, SVG variables/list/reference view, playback, API validation, shared fixtures, and frontend tests following the user's explicit instruction to start the interface. Also updated Flask health metadata/insertion-order serialization and added the dedicated CodeLens CI workflow. These are assistant-authored contributions, distinct from the learner's interpreter rules. Backend tests now total 204; frontend tests total 21.
+
+The learner still needs to write or meaningfully modify tests and add their own demo/reflection explanation of aliasing, RHS-before-target order, AST source positions, write events, and immutable snapshots. Record any additional ChatGPT guidance actually used. The assistant has not authored that personal reflection.

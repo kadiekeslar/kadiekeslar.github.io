@@ -258,3 +258,57 @@ Reviewed the repository tree and checked that the planned change adds only the t
 - Final default suite: 187 passed, 12 pending index-write targets skipped (11 new plus one older). No executed regression tests failed.
 - Updated contribution, review, README, spec, and trace status. Name assignment is learner-authored and verified; the next task is an ast.Subscript branch that reuses the existing computed RHS and runtime.write_index. No implementation solution was inserted.
 - Commit: `test: verify name assignments and prepare index writes` (see Git history).
+
+
+## Prompt 009 on December 1 2026
+
+### Original request
+
+> i added support for array index assignments in statements.py
+>
+> run all the remaining assignment tests and the full test suite
+>
+> make sure shared references, negative indexes, invalid indexes, write events, and snapshots all work correctly
+>
+> if everything passes enable all the completed tests by default
+>
+> update the prompt log with the additional help i received from chatgpt and commit the test updates
+>
+> once the backend is working i want to move on to building the actual frontend and interactive visualizations
+>
+> review the spec and make sure we have everything we need to connect the frontend to the execution engine
+
+### User steering
+
+Asked whether to stop at backend readiness or start the React/SVG interface after verification. The user answered:
+
+> Start the React/SVG interface now
+
+### Backend verification and ownership
+
+- Pulled learner commit `500a517eeb3ede86985b04efaef4cc666eb5bb41` ("code i wrote myself"). All 38 remaining assignment checks and all 199 existing backend checks passed.
+- Confirmed aliases, negative/computed indexes, invalid targets, canonical cell-write events, detached snapshots, RHS-first evaluation, and rollback including temporary RHS allocations.
+- Enabled all completed tests by default and removed the automatic student skip hook. The old --run-student option remains as a no-op for historical commands. There are no remaining skipped tests in the implemented subset.
+- The assistant did not edit the learner's expressions.py or statements.py. Updated health metadata to show the supported variables/arrays engine is implemented and preserved JSON variable insertion order for stable frontend box positions.
+
+### Additional help received from ChatGPT
+
+This project includes ChatGPT assistance with AST/function explanations, incremental hints, exact runtime-helper signatures and small call examples (including carrying AST nodes into errors and using write_index), prepared tests, diagnosis, scaffold code, reviews, and now frontend implementation. Learner commits supplied the interpreter rule implementations with that assistance; the record does not claim the work was unaided. No details of outside-chat help were provided, so no additional prompts/answers are invented. CONTRIBUTIONS.md distinguishes learner implementation from assistant-authored helpers, tests, and frontend work; personal tests/reflection remain the learner's task.
+
+### Frontend and integration work
+
+- Built React/TypeScript with Vite inside codelens/frontend, using SVG variables, indexed list cells, and arrows for shared/nested/cyclic references. Added the editor, examples, active-line highlighting, forward/backward/play/pause/reset, speed/slider, box inspection, zoom, read/write emphasis, and reduced-motion behavior.
+- Connected the real /api/execute endpoint through Vite's local proxy. Added runtime trace validation and five real Flask fixtures shared with backend/frontend tests. Editing cancels/invalidate the old trace; request IDs and abort signals prevent stale results from replacing newer code.
+- Added frontend unit/integration tests and a CodeLens-only GitHub Actions workflow at repository root. Existing portfolio pages and workflows remain unchanged; the dedicated workflow is the only new file outside codelens/.
+- Reviewed SPEC.md and wrote FRONTEND_READINESS.md. The current subset is ready and connected locally. Linked lists, calls/control flow/append, production execution isolation, hosting, deployment smoke tests, and learner-authored tests/reflection remain outstanding original-release work.
+- Used the Sites skill's local React development/preview guidance in the existing user-selected repository. No Sites project, external backend, paid resource, or public app deployment was created.
+
+### Verification and commit
+
+- Backend after adding five shared API fixtures: 204 passed, no skips.
+- Frontend: 21 tests passed; TypeScript and production build passed.
+- Live Vite-to-Flask smoke verified shared array mutation through /api/execute.
+- Live browser testing verified edited code a=[10,20], b=a, a[-1]=42, two arrows to one object, backward restoration to 20, error inspection/line highlighting with preserved memory, and responsive playback controls. Narrow-screen control crowding was corrected. Saved a local screenshot for the user.
+- One frontend test initially assumed alias names would have a particular JSON order; fixed it to assert both names regardless of ordering. Flask now preserves insertion order for stable replay. No learner-code defect was found or patched in this turn.
+- New CI workflow runs after push; its actual result is reported separately from local checks. See the repository Actions tab and REVIEW.md.
+- Commit: `feat: connect CodeLens React visualizations to verified engine` (see Git history).

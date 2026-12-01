@@ -1,4 +1,4 @@
-# Acceptance target: two names, one list object.
+# Two variable names refer to one list object.
 values = [3, 1, 4]
 other = values
 last = other[-1]

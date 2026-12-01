@@ -8,6 +8,8 @@ from api.routes import api
 
 def create_app(test_config=None):
     app = Flask(__name__)
+    # Preserve variable creation order so existing boxes stay in place on replay.
+    app.json.sort_keys = False
     app.config.update(MAX_CONTENT_LENGTH=32 * 1024)
     if test_config:
         app.config.update(test_config)
