@@ -123,3 +123,41 @@ Reviewed the repository tree and checked that the planned change adds only the t
 - Real localhost Flask smoke: health endpoint, empty program, implementation-required response, syntax error, and unsupported import all returned the expected JSON outcomes. Development server stopped afterward.
 - Diff review and whitespace checks performed before the milestone commit; see `docs/REVIEW.md`.
 - Milestone commit: `feat: scaffold CodeLens backend and learner engine tasks` (see Git history).
+
+## Prompt 004 on December 1 2026
+
+### Original request
+
+> now i want to start working on my part of the execution engine
+>
+> walk me through expressions.py and statements.py and explain what the existing code does in simple terms
+>
+> show me exactly where i need to write my own code and explain what each function should take in and return
+>
+> lets work through one function at a time starting with literals and variables, then assignments, arithmetic, and arrays
+>
+> give me hints and small examples so i can figure out the implementation myself and actually understand what im writing
+>
+> after i implement each part help me test it and explain any errors i get
+>
+> make sure we test that the execution snapshots correctly represent changes to variables and memory
+>
+> dont move on to the next part until the current part is working
+>
+> keep track of what i personally implement so i can explain it during my demo and write about it in my reflection
+>
+> update the prompt log as we go
+
+### Teaching checkpoint and ownership
+
+- Active exercise: literals inside `expressions.evaluate_node`. Variable reads follow only after this checkpoint works; assignment, arithmetic, and arrays remain later exercises.
+- Explained the roles and inputs/outputs of the expression wrapper, expression dispatcher, and assignment function. Both engine files remain unchanged; the learner writes their own implementation.
+- Added `tests/test_student_literals.py`: six direct literal cases and one real-interpreter snapshot check, explicitly opt-in through `--run-student`. Literal snapshots should have empty memory because no variable was assigned.
+- Added `docs/CONTRIBUTIONS.md` to distinguish personal implementation, personal tests, assistant scaffolding, and assistance. No learner-written implementation is recorded yet.
+- After the learner edits, inspect their actual diff, run the focused tests, explain failures, and record the outcome before advancing.
+
+### Verification
+
+- Default suite: 75 passed, 22 learner checks explicitly skipped.
+- Enabled literal checkpoint: seven expected failures at `IMPLEMENTATION_REQUIRED` before any learner edits. These are acceptance targets, not completed functionality.
+- Teaching checkpoint commit: `test: prepare learner literal checkpoint and contribution log` (see Git history).
