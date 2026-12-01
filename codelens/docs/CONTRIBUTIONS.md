@@ -4,15 +4,15 @@ Only record work as personally implemented after the learner has written or mean
 
 ## Current checkpoint
 
-Expression evaluation passed all 85 focused checks after learner commit `86591aeb84be99dedc831b11e3c47e795275d5fd` fixed the seven runtime helper calls. All completed expression checks run by default. The assistant has not edited the learner's engine implementation. The active exercise is now name assignment in `backend/engine/statements.py`; see ASSIGNMENT_CHECKPOINT.md.
+Expression evaluation passed all 85 focused checks after learner commit `86591aeb84be99dedc831b11e3c47e795275d5fd` fixed the seven runtime helper calls. All completed expression checks run by default. The assistant has not edited the learner's engine implementation. Name assignment also passed in learner commit `1426307`. The active exercise is now array-index assignment in `backend/engine/statements.py`; see INDEX_ASSIGNMENT_CHECKPOINT.md.
 
 Run from `codelens/backend`, with the virtual environment active:
 
 ```sh
-python -m pytest --run-student tests/test_student_assignments.py -q
+python -m pytest --run-student tests/test_student_index_assignments.py -q
 ```
 
-The 12 assistant-authored assignment checks intentionally remain opt-in while statements.py is a placeholder. The completed 85 expression checks, including literals, unary arithmetic, references, and diagnostics, run in the default suite.
+All 12 name-assignment checks and 14 completed broader engine checks now run by default, alongside all 85 expression checks. Only the 12 pending index-write targets remain opt-in: 11 new checks and one earlier target.
 
 ## Ownership and evidence
 
@@ -20,7 +20,8 @@ The 12 assistant-authored assignment checks intentionally remain opt-in while st
 | --- | --- | --- | --- |
 | Literal evaluation | Seven focused checks passed | Commit 66678bb, evaluate_node Constant branch | Explanation, scalar helper, seven assistant-authored checks |
 | Variable reads | Focused checks passed, including error locations | Commits 66678bb and 86591ae | Existing read_name helper |
-| Assignment | Active learner exercise; not implemented | None recorded yet | Walkthrough, placeholder, and 12 new focused targets |
+| Name assignment | All 12 focused checks passed | Commit 1426307, execute_assignment Name branch | Walkthrough, environment/trace infrastructure, assistant-authored tests |
+| Index assignment | Active exercise; not implemented | None recorded yet | Runtime write_index helper, guide, and opt-in targets |
 | Arithmetic | Focused checks passed, including result-limit location | Commits 66678bb and 86591ae | Runtime helpers and broader acceptance targets |
 | Arrays | Expression/reference/diagnostic checks passed; assignment separate | Commits 66678bb and 86591ae | Heap/index helpers and broader acceptance targets |
 
@@ -34,7 +35,7 @@ After each checkpoint, record the exact functions changed, tests personally writ
 - Arithmetic: computed assignment values and last committed state on failure.
 - Arrays: stable IDs, aliases sharing one object, mutations appearing only in later snapshots, and invalid accesses preserving memory.
 
-The literal gate passed. Its real-interpreter test verifies initial, four statement, and complete events with the correct lines and empty environment/heap throughout. Variable-value changes and array-memory changes are not yet verified: assignment remains unfinished, and those gates will be tested separately.
+The literal gate passed. Its real-interpreter test verifies initial, four statement, and complete events with the correct lines and empty environment/heap throughout. Name-assignment value changes and shared list references are verified. Mutation through array-index assignments is still pending and will be tested in the next gate.
 
 
 ## Literal checkpoint verification on December 1 2026
@@ -63,3 +64,12 @@ Learner commit `86591ae` supplied all seven AST-node argument fixes. All 85 expr
 The learner owns expression dispatch, variable reads, integer arithmetic, unary operations, list creation/indexing, and these diagnostic fixes (commits 66678bb and 86591ae). Assistant-authored runtime helpers, tests, and walkthroughs are recorded separately. No learner-authored tests or reflection are yet recorded.
 
 The learner's next work is execute_assignment for Name targets, not array-index targets. The assistant provided a guide and failing opt-in acceptance tests but left statements.py unchanged. After the learner implements it, run the focused assignment file, inspect snapshot writes and aliases, and record the learner's own explanation and tests before advancing.
+
+
+## Name assignments verified and index exercise prepared
+
+Learner commit `1426307` implements RHS evaluation, Name target storage, name write events, and return. All 12 focused checks passed, including arithmetic RHS expressions, reassignment snapshots, read/write ordering, two names sharing one list object, scalar independence, and failure preservation. The assistant left both engine implementation files unchanged.
+
+The broader engine file had 14 passing name-based checks and one expected index-write failure. The assistant promoted all 26 completed checks to default regression coverage, corrected two obsolete API expectations, and added an API snapshot/write-event check. Final default results: 187 passed, 12 pending index-write targets skipped.
+
+New index-write targets are assistant-authored: 10 currently fail at the pending branch and one failure-order check already passes due to the learner's correct RHS-first evaluation. The learner's next code goes in an ast.Subscript branch after the Name branch; use the existing value rather than evaluate the RHS twice. No learner-authored tests or reflection have been recorded yet.

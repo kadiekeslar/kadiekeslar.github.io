@@ -1,11 +1,8 @@
-"""Next learner checkpoint: name assignments only; index writes come later."""
+"""Completed name-assignment regression checks; index writes are tested separately."""
 
 import pytest
 
 from engine import execute
-
-pytestmark = pytest.mark.student
-
 
 @pytest.mark.parametrize("source,expected", [
     ("x = 2", {"kind": "int", "value": 2}),

@@ -1,11 +1,8 @@
-"""Acceptance targets, deliberately skipped until enabled; not passing behavior yet."""
+"""Completed engine regressions plus the explicitly pending index-write exercise."""
 
 import pytest
 
 from engine import execute
-
-pytestmark = pytest.mark.student
-
 
 @pytest.mark.parametrize("source,expected", [
     ("x = 2", 2), ("x = 2\nx = x + 3 * 4", 14),
@@ -35,6 +32,7 @@ def test_list_creation_alias_and_read():
     assert state["environment"]["x"]["value"] == 4
 
 
+@pytest.mark.student
 def test_list_index_assignment_is_next_exercise():
     result = execute("a = [1]\nb = a\na[0] = 9")
     assert result["status"] == "completed", result["diagnostic"]

@@ -231,3 +231,30 @@ Reviewed the repository tree and checked that the planned change adds only the t
 - Full default suite after adding exercises: 160 passed, 27 explicitly skipped pending assignment targets (the previous 15 plus 12 new checks). Completed expression tests remain enabled.
 - Updated README, current spec/trace status, contribution record, and review. Credited the learner's expression implementation and diagnostic fixes; assistant provided tests and guidance only.
 - Commit: `test: verify expression fixes and prepare assignment checkpoint` (see Git history).
+
+
+## Prompt 008 on December 1 2026
+
+### Original request
+
+> i implemented basic variable assignments in statements.py
+>
+> test name assignments including reassignment, arithmetic expressions, and variables that reference the same list
+>
+> make sure the write events and snapshots are correct
+>
+> if everything passes lets move on to array index assignments
+>
+> explain any issues before changing my code and update the prompt log
+
+### Verification and next exercise
+
+- Pulled learner commit `1426307f803c45102428f0e4a81b4d9609448916` ("code i wrote myself"). It evaluates the RHS once, stores the tagged result for a Name target, records a name write, and returns. The learner's engine files were not edited by the assistant.
+- All 12 focused name-assignment tests passed. Confirmed scalar/list assignments, reassignment, arithmetic RHS reads before writes, scalar independence, shared list IDs, source-aligned snapshots, unchanged earlier values, and error rollback/location.
+- Broader opt-in engine file: 14 passed; its sole index-write test failed at the deliberately pending target branch. Index assignment is not claimed as complete.
+- Initial full suite had two stale API expectations requiring x = 1 to fail. Explained these test issues before making changes; updated API expectations for successful name assignment, retained meaningful request-isolation checks, and added an API write-event/snapshot regression.
+- Enabled the 12 completed name checks and 14 completed broader engine checks by default. Only the pending index-write target retains its student marker in the older file.
+- Added docs/INDEX_ASSIGNMENT_CHECKPOINT.md and 11 opt-in index-write checks. Baseline: 10 failed as expected, while the RHS-before-target failure-order check already passed because the learner evaluates the RHS first.
+- Final default suite: 187 passed, 12 pending index-write targets skipped (11 new plus one older). No executed regression tests failed.
+- Updated contribution, review, README, spec, and trace status. Name assignment is learner-authored and verified; the next task is an ast.Subscript branch that reuses the existing computed RHS and runtime.write_index. No implementation solution was inserted.
+- Commit: `test: verify name assignments and prepare index writes` (see Git history).

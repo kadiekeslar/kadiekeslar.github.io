@@ -1,6 +1,6 @@
 # CodeLens backend scaffold review
 
-Current status: expression diagnostic findings resolved in learner commit `86591ae`; name assignment is the active unfinished exercise. Historical results below describe earlier checkpoints.
+Current status: expression diagnostic findings resolved in learner commit `86591ae`; name assignment passed in learner commit `1426307`; array-index assignment is the active unfinished exercise. Historical results below describe earlier checkpoints.
 
 Date: December 1, 2026. Reviewed the stage working tree based on commit `fd099a7ce40e7b19927e7f8e370376df53da3d59`. This review is included in the commit titled `feat: scaffold CodeLens backend and learner engine tasks`; use Git history for that resulting commit's hash.
 
@@ -80,3 +80,21 @@ Reviewed learner commit `86591aeb84be99dedc831b11e3c47e795275d5fd`: all seven sc
 | Whitespace check before commit | Passed |
 
 The expression tests were already enabled by default and remain so. The added assignment tests are clearly marked student and gated by --run-student; they do not hide any completed expression behavior. Index assignment remains outside the active name-assignment exercise. Guidance explains environment writes, tagged references, change events, and interpreter-owned rollback/snapshots without providing the function implementation. Public process isolation, CI, interface work, and deployment remain later milestones.
+
+
+## Name assignment verification and index-write handoff
+
+Reviewed learner commit `1426307f803c45102428f0e4a81b4d9609448916`. All 12 name-assignment checks passed. Verified scalar/list values, RHS arithmetic and read-before-write events, independent scalar names, aliases sharing one heap object, correct source lines, preserved earlier snapshots, and error rollback. No learner engine code was edited.
+
+The initial default suite had two failures in test_api.py: stale assertions expected x = 1 to return IMPLEMENTATION_REQUIRED/error. These were test defects after the learner's progress, not implementation defects. Explained the issue before changing tests, replaced the error case with a genuine undefined-name failure, asserted successful name assignment in request-isolation testing, and added an API value/write-event trace regression.
+
+| Check | Result |
+| --- | --- |
+| Focused name assignments with --run-student | 12 passed |
+| Broader engine with --run-student before marker updates | 14 passed, 1 expected pending index-write failure |
+| Default suite after promoting completed checks and adding index targets | 187 passed, 12 pending index-write targets skipped |
+| New opt-in index exercise baseline | 1 passed, 10 expected failures at the pending index branch |
+| Assistant diff to engine implementation | Empty |
+| Whitespace check | Passed before commit |
+
+Removed the student marker from completed name tests and from the older engine file except its single pending index test. The index guide explains AST target fields, reuse of the already computed RHS, evaluation order, tagged reference/index inputs, runtime.write_index, object-cell changes, and rollback. It contains no completed function implementation. No new implementation issue was found in the name-assignment scope; index writes, public isolation, UI, CI, and deployment remain pending.

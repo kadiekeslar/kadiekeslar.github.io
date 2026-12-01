@@ -2,13 +2,13 @@
 
 CodeLens helps visual learners understand code by connecting each execution step to a visible change in memory. The first release will let learners edit a supported subset of Python, run it, and inspect variables, arrays, and linked lists using React and SVG. A Python AST interpreter behind Flask will produce execution snapshots; the frontend will render those snapshots without interpreting Python itself.
 
-Status: backend scaffold implemented; the learner literal checkpoint passed. All 85 focused expression checks pass, and assignment remains unfinished. The broader features below describe the target first release, not current behavior. The working budget is approximately eight hours, including the learner's own implementation work, tests, documentation, and deployment.
+Status: backend scaffold implemented; the learner literal checkpoint passed. All 85 focused expression checks and 12 focused name-assignment checks pass; index assignment remains unfinished. The broader features below describe the target first release, not current behavior. The working budget is approximately eight hours, including the learner's own implementation work, tests, documentation, and deployment.
 
 ## Current backend milestone
 
 Implemented Flask health/execution routes, strict AST parsing and validation, tagged scalar/list storage, stable object references, snapshot recording, statement rollback, input/runtime/trace limits, and infrastructure tests. Frontend work is limited to TypeScript types, an API client, and reserved folders; there is no interface yet.
 
-The current parser accepts variables, arithmetic, assignment, and simple list syntax only. Calls, loops, conditions, and linked lists are future milestones. All supported expression branches now pass 85 focused checks, including error locations and memory references. Assignments still return `IMPLEMENTATION_REQUIRED`; name assignment is the active learner checkpoint. Completed expression tests run by default. Default infrastructure tests explicitly skip the learner acceptance tests; enable them with `--run-student`.
+The current parser accepts variables, arithmetic, assignment, and simple list syntax only. Calls, loops, conditions, and linked lists are future milestones. All supported expression branches now pass 85 focused checks, including error locations and memory references. Name assignments now execute and their write events, aliases, and snapshots are verified. Index assignments still return `IMPLEMENTATION_REQUIRED` and form the active learner checkpoint. All completed tests run by default; only pending index-write targets require `--run-student`.
 
 This stage uses a 53-bit integer cap so JSON numbers remain exact in JavaScript. Extending to the originally proposed 256-bit integers requires decimal-string encoding at the API boundary. Public deployment, process isolation, and GitHub Actions are still pending.
 

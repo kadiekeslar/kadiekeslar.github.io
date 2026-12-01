@@ -32,7 +32,7 @@ def test_bad_json_and_wrong_content_type(client):
 
 
 @pytest.mark.parametrize("source,code", [("x =", "SYNTAX_ERROR"), ("import os", "UNSUPPORTED_SYNTAX"),
-                                       ("x = 1", "IMPLEMENTATION_REQUIRED"), ("while True: pass", "UNSUPPORTED_SYNTAX")])
+                                       ("x = missing", "UNDEFINED_NAME"), ("while True: pass", "UNSUPPORTED_SYNTAX")])
 def test_program_errors_are_structured_traces(client, source, code):
     response = client.post("/api/execute", json={"source": source})
     assert response.status_code == 200
@@ -60,6 +60,19 @@ def test_internal_errors_do_not_leak_details(client, monkeypatch):
 def test_requests_have_independent_runtime_state(client):
     first = client.post("/api/execute", json={"source": "x = 1"}).json
     second = client.post("/api/execute", json={"source": ""}).json
-    assert first["status"] == "error"
+    assert first["status"] == "completed"
+    assert first["snapshots"][-1]["environment"] == {"x": {"kind": "int", "value": 1}}
     assert second["status"] == "completed"
     assert second["snapshots"][0]["environment"] == {}
+
+
+def test_name_assignment_api_returns_value_changes_and_write_events(client):
+    response = client.post("/api/execute", json={"source": "x = 2\nx = x + 3"})
+    assert response.status_code == 200
+    trace = response.json
+    assert trace["status"] == "completed"
+    assert trace["diagnostic"] is None
+    assert [s["line"] for s in trace["snapshots"]] == [None, 1, 2, None]
+    assert trace["snapshots"][1]["environment"]["x"]["value"] == 2
+    assert trace["snapshots"][2]["environment"]["x"]["value"] == 5
+    assert trace["snapshots"][2]["changes"] == [{"kind": "read", "name": "x"}, {"kind": "write", "name": "x"}]

@@ -2,7 +2,7 @@
 
 CodeLens will let visual learners edit Python and see variables and memory change through SVG diagrams. This milestone provides the backend infrastructure and the frontend API contract. There is no visual interface or deployed application yet.
 
-**Expression evaluation for the current subset is implemented and tested; assignment is still intentionally unfinished.** Submitting `x = 1` currently returns an `IMPLEMENTATION_REQUIRED` diagnostic. An empty or comment-only program completes. The parser recognizes a small language; recognition does not mean evaluation is implemented.
+**Expression evaluation and name assignments are implemented and tested. Array-index assignments remain the next learner task.** Submitting `x = 1` now completes and records its variable write. The parser accepts index-write syntax, but execution still reports IMPLEMENTATION_REQUIRED for that target.
 
 ## Run locally
 
@@ -25,7 +25,7 @@ curl -X POST http://127.0.0.1:5001/api/execute \
   -d '{"source":"x = 1"}'
 ```
 
-The second request should return HTTP 200 with a trace ending in `IMPLEMENTATION_REQUIRED`, not a successful evaluation. Try `{"source":""}` for a completed trace or `{"source":"import os"}` for a rejected program. See [the trace contract](docs/TRACE_SCHEMA.md).
+The second request should return HTTP 200 with status completed, a statement snapshot containing x=1, and a complete event. Try `{"source":""}` for a completed trace or `{"source":"import os"}` for a rejected program. See [the trace contract](docs/TRACE_SCHEMA.md).
 
 ## Test
 
@@ -33,10 +33,10 @@ From `codelens/backend`, with the virtual environment active:
 
 ```sh
 python -m pytest -q
-python -m pytest --run-student tests/test_student_engine.py -q
+python -m pytest --run-student tests/test_student_index_assignments.py -q
 ```
 
-The first command tests the infrastructure and all completed expression checkpoints; it explicitly skips the remaining learner acceptance tests. The second enables those tests: they are expected to fail until your implementation is ready. Skipped tests do not count as completed expression/assignment support. To work incrementally, use `-k integer_expression` or another test name. Add your own tests as you implement each case.
+The first command tests infrastructure, expressions, and completed name assignments. Only pending index-write targets are skipped. The second enables the 11 new index-write exercises: the baseline has 10 expected failures and one passing RHS-failure-order check. To work incrementally, use -k index_assignment_updates or another test name. Add meaningful tests of your own.
 
 The frontend currently contains only types, an API client, and reserved folders. From the repository root, with Node.js and npm installed, run:
 
@@ -48,7 +48,7 @@ npm run typecheck
 
 There is no frontend start/build command yet. React and the SVG interface come in a later milestone.
 
-Expression checkpoint complete: 85 focused checks pass, including error locations and snapshots. The default suite has 160 passed and 27 pending assignment targets skipped. All completed expression tests run by default. See [the review](docs/REVIEW.md) and [your next name-assignment exercise](docs/ASSIGNMENT_CHECKPOINT.md). Run `python -m pytest --run-student tests/test_student_assignments.py -q` from backend to enable its 12 intentionally unfinished acceptance targets.
+Name assignment checkpoint complete: all 12 focused checks passed, including references, write events, and snapshots. The default suite now has 187 passed and 12 pending index-write targets skipped. All completed expression/name checks run by default. See [the review](docs/REVIEW.md) and [the next array-index exercise](docs/INDEX_ASSIGNMENT_CHECKPOINT.md).
 
 ## Engine structure
 
@@ -58,7 +58,7 @@ backend/api/routes.py           Health and execution endpoints
 backend/engine/parser.py        AST parsing and strict allowlist validation
 backend/engine/interpreter.py   Statement sequencing, rollback, and snapshots
 backend/engine/expressions.py   Completed learner expression evaluator
-backend/engine/statements.py    YOUR assignment task
+backend/engine/statements.py    Completed name writes; YOUR index-write task
 backend/engine/values.py        Tagged scalars, list heap, identity, and budgets
 backend/engine/snapshots.py     Detached JSON-ready snapshots
 backend/engine/errors.py       Diagnostic codes and source locations
@@ -73,7 +73,7 @@ The engine has no Flask, React, or SVG dependency. Each request creates a fresh 
 
 ## Current language boundary
 
-The parser accepts single-target assignments, scalar literals (integer, boolean, string, None), name reads, integer `+`, `-`, `*`, `//`, `%`, unary signs, list literals, integer indexing, and index assignment. Expressions are executable now; name and index assignments remain learner implementation tasks. Boolean arithmetic is deliberately rejected by the planned evaluator. Normal Python precedence comes from the AST.
+The parser accepts single-target assignments, scalar literals (integer, boolean, string, None), name reads, integer `+`, `-`, `*`, `//`, `%`, unary signs, list literals, integer indexing, and index assignment. Expressions and name assignments are executable now; index assignments remain a learner implementation task. Boolean arithmetic is deliberately rejected by the evaluator. Normal Python precedence comes from the AST.
 
 Calls, imports, attributes, slicing, chained/destructured/augmented assignments, floats, dictionaries, conditions, loops, functions, classes, and linked lists are rejected before execution. List append is deferred. Comments and empty input are accepted. This stage never runs submitted source with `exec` or `eval`.
 
@@ -83,7 +83,7 @@ This milestone is for local development. A parent-enforced execution worker time
 
 ## Your contribution and next steps
 
-Start with [the engine walkthrough](docs/ENGINE_WALKTHROUGH.md). It explains the AST, gives implementation checkpoints, and asks you to predict traces. The expression evaluator is now verified learner work. The assignment placeholder still contains hints without a solution. Write your code and add meaningful tests before we connect the visual interface.
+Start with [the engine walkthrough](docs/ENGINE_WALKTHROUGH.md). It explains the AST, gives implementation checkpoints, and asks you to predict traces. The expression evaluator is now verified learner work. Name assignment is also verified learner work; index targets still reach the placeholder error. Continue with the index-assignment guide. Write your code and add meaningful tests before we connect the visual interface.
 
 The assistant provided infrastructure, tests, and documentation. Record your actual implementation and reasoning here as you complete the exercises. [PROMPTS.md](PROMPTS.md) tracks assistance; [REVIEW.md](docs/REVIEW.md) records the stage review. [SPEC.md](SPEC.md) contains the broader eight-hour plan.
 

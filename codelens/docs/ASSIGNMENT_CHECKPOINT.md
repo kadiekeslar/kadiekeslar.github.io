@@ -1,5 +1,7 @@
 # Implementing name assignments in CodeLens
 
+Completed checkpoint: learner commit `1426307` passes all 12 name-assignment checks. They now run by default. Continue with INDEX_ASSIGNMENT_CHECKPOINT.md; the explanation below records the completed exercise.
+
 Expression checkpoint passed in learner commit `86591ae`: all 85 focused expression/literal checks passed, including source locations. These checks already run by default without --run-student. Next implement only assignments to names; index assignment is a separate follow-up exercise.
 
 ## Where your code goes
@@ -47,6 +49,6 @@ From codelens/backend with the virtual environment active:
 python -m pytest --run-student tests/test_student_assignments.py -q
 ```
 
-The 12 assistant-authored acceptance checks cover scalar/list values, reassignment, read-before-write ordering, independent scalar names, shared heap references, detached snapshots, error locations, and preserved state after failure. They intentionally remain skipped in the default suite while assignment is a placeholder. Run this file explicitly while working; the larger test_student_engine.py also contains a later index-write exercise.
+The 12 assistant-authored acceptance checks cover scalar/list values, reassignment, read-before-write ordering, independent scalar names, shared heap references, detached snapshots, error locations, and preserved state after failure. They now run in the default suite after the learner completed name assignment. Run this file explicitly while working; the larger test_student_engine.py also contains a later index-write exercise.
 
 Start with the x = 2 case using -k name_assignment. Then enable the full focused file and add a test of your own. Do not proceed to index assignments until these checks pass. Record your reasoning and personal tests in CONTRIBUTIONS.md; the assistant should not write your reflection for you.
