@@ -15,11 +15,11 @@ def evaluate_node(node, runtime):
 
     # Constants such as 5, True, or None
     if isinstance(node, ast.Constant):
-        return runtime.scalar(node.value)
+        return runtime.scalar(node.value,node)
 
     # Variables such as x or arr
     if isinstance(node, ast.Name):
-        return runtime.read_name(node.id)
+        return runtime.read_name(node.id,node)
 
     # Arithmetic such as x + 5
     if isinstance(node, ast.BinOp):
@@ -68,7 +68,7 @@ def evaluate_node(node, runtime):
                 node,
             )
 
-        return runtime.scalar(result)
+        return runtime.scalar(result, node)
 
     # Negative or positive numbers
     if isinstance(node, ast.UnaryOp):
@@ -83,10 +83,10 @@ def evaluate_node(node, runtime):
             )
 
         if isinstance(node.op, ast.USub):
-            return runtime.scalar(-operand["value"])
+            return runtime.scalar(-operand["value"],node)
 
         if isinstance(node.op, ast.UAdd):
-            return runtime.scalar(operand["value"])
+            return runtime.scalar(operand["value"],node)
 
     # Lists such as [1, 2, 3]
     if isinstance(node, ast.List):
@@ -95,14 +95,14 @@ def evaluate_node(node, runtime):
         for element in node.elts:
             values.append(evaluate_expression(element, runtime))
 
-        return runtime.allocate_list(values)
+        return runtime.allocate_list(values,node)
 
     # List indexing such as arr[1]
     if isinstance(node, ast.Subscript):
         array = evaluate_expression(node.value, runtime)
         index = evaluate_expression(node.slice, runtime)
 
-        return runtime.read_index(array, index)
+        return runtime.read_index(array, index,node)
 
     raise EngineError(
         "UNSUPPORTED_EXPRESSION",
