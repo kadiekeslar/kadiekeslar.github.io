@@ -48,6 +48,8 @@ npm run typecheck
 
 There is no frontend start/build command yet. React and the SVG interface come in a later milestone.
 
+Current expression review: 76 focused checks pass and nine source-location checks fail. The default suite has 151 passed, nine failed, and 15 remaining learner targets skipped. The failures are preserved for the learner to fix; see [REVIEW.md](docs/REVIEW.md). The evaluator's runtime helper calls need the AST node to retain diagnostic locations. Assignment guidance remains pending a passing expression checkpoint.
+
 ## Engine structure
 
 ```text

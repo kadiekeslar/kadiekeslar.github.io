@@ -177,3 +177,31 @@ Reviewed the repository tree and checked that the planned change adds only the t
 - Promoted the seven completed literal checks into default regression testing. Updated suite: 82 passed, 15 remaining learner checks explicitly skipped.
 - Updated CONTRIBUTIONS.md with code provenance, verified scope, and assistance. No learner-owned engine code was changed by the assistant. No learner-authored reflection or personal tests have been recorded yet.
 - Follow-up commit: `test: verify learner literals and record contribution` (see Git history).
+
+
+## Prompt 006 on December 1 2026
+
+### Original request
+
+> now test the rest of my expression evaluation code including variable reads, arithmetic, unary operations, arrays, and array indexing
+>
+> make sure to test normal cases as well as undefined variables, division by zero, invalid types, and out of bounds indexes
+>
+> if anything fails explain why and show me where the issue is before changing my code
+>
+> also check that the snapshots and memory references are working correctly
+>
+> once all of the expression tests pass walk me through what i need to implement in statements.py
+>
+> update the prompt log and commit the changes
+
+### Tests and findings
+
+- Added test_expression_behavior.py, test_expression_diagnostics.py, and test_expression_memory.py. Tests use the real learner evaluator; assignment remains untouched.
+- Covered variable reads, precedence, integer arithmetic, signed floor division/modulo, unary operations, mixed/nested/empty lists, negative/computed indexes, reference identity, undefined variables, division by zero, invalid operand/index types, bounds errors, and resource budgets.
+- Verified seven memory checks: shared and nested references, no extra allocation on a reference read, line-aligned heap snapshots, snapshot detachment, deterministic IDs, request isolation, and rollback of partial allocations on failure. Alias setup and a test mutation use runtime helpers because real assignment is not implemented yet.
+- Focused expression/literal results: 76 passed, 9 failed. All nine failures are missing source locations on helper-generated diagnostics and terminal error snapshots. Behavior and error codes pass; the complete expression checkpoint has not passed.
+- Full default suite: 151 passed, 9 failed, 15 assignment-dependent learner targets skipped. The nine failures stay visible, without xfail or skip masking.
+- Explained the issue before any engine edits: expressions.py omits node when calling read_name (line 22), scalar (lines 18, 71, 86, 89), allocate_list (line 98), and read_index (line 105). The node is needed for diagnostic line/column. Direct arithmetic EngineError calls already provide it.
+- Left the learner's expressions.py and statements.py unchanged. Do not begin assignment guidance until the learner fixes the issue and expression tests pass. Updated contribution and review records with verified scope and outstanding failures.
+- Commit: `test: expose expression diagnostic gaps and verify memory traces` (see Git history). This is a diagnostic checkpoint with nine known failing tests, not a completed engine milestone.

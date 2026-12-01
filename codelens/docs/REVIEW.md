@@ -41,3 +41,24 @@ The API client checks the response version and snapshot-array presence, not the 
 Reviewed the literal branch in learner commit `66678bbb7232c14daca9102034687bb22efa1211`. All seven focused checks passed; they verify tagged values, unchanged variables/heap, evaluation ticks, and snapshot source lines. Promoted those checks into the default suite.
 
 One infrastructure test was obsolete: it assumed arithmetic must always return IMPLEMENTATION_REQUIRED. The test now injects a test double to verify that diagnostic contract without depending on unfinished production functions. Updated default results: 82 passed, 15 skipped. No learner engine implementation was edited. Other expression branches await focused verification; assignment remains unfinished. Runtime helper calls currently omit the AST node, which can remove locations from helper-generated errors; cover this in the next diagnostic-focused checkpoint.
+
+
+## Expression behavior and snapshot review on December 1 2026
+
+Reviewed the real evaluator from learner commit `66678bb` on base `e0a9673`. No engine implementation was changed. The new tests run by default and preserve known failures rather than hiding them with skip/xfail.
+
+| Check | Result |
+| --- | --- |
+| `python -m pytest tests/test_expression_behavior.py tests/test_expression_diagnostics.py tests/test_expression_memory.py tests/test_student_literals.py -q` | 76 passed, 9 failed |
+| `python -m pytest -q` | 151 passed, 9 failed, 15 assignment-dependent learner targets skipped |
+| Seven memory/reference checks within the focused suite | Passed |
+| Engine diff against learner code | Empty |
+| Whitespace check | Passed before commit |
+
+Medium finding, open: runtime-generated errors lose the source location. Examples: missing, 1 + missing, [1][3], [][0], 1[0], [1][True], [1]['0'], integer-result overflow under a small configured budget, and heap exhaustion. Codes/statuses/messages are correct, but diagnostic line/column and terminal snapshot line/column are null. A future editor cannot highlight the failing expression.
+
+The cause is omitted node arguments at expressions.py line 22 (read_name), line 71 (computed scalar), line 98 (allocate_list), and line 105 (read_index). Other scalar calls at lines 18, 86, and 89 should carry the current node consistently as well. All runtime helper signatures already accept node=None; the evaluator should provide the actual AST node. Direct division/type-error EngineError calls correctly include it and their location tests pass. This issue was explained to the learner before changes; no fix has been applied to their code.
+
+Behavior checks passed for variables, arithmetic precedence/associativity, integer floor division/remainder with signs, unary operations, mixed/nested/empty lists, valid positive/negative/computed indexes, expected error codes, and configured runtime budgets. Seven memory tests passed for shared IDs, nested references, read events, source-aligned snapshots, earlier-state detachment, deterministic object IDs, independent requests, and rollback after partially allocating a failed expression.
+
+Limit of verification: assignment is still a placeholder. Alias fixtures seed existing memory and mutation checks use runtime helpers explicitly. No passing result is claimed for user-program variable assignment or array-index assignment. Assignment teaching is deferred until the nine diagnostic regressions pass. Public execution isolation and deployment are still out of scope.
