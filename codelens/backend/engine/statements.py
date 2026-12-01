@@ -1,18 +1,24 @@
-"""Learner-owned assignment logic. No hidden working solution is supplied."""
+import ast
 
 from .errors import EngineError
+from .expressions import evaluate_expression
 
 
 def execute_assignment(node, runtime):
-    """TODO: evaluate the RHS, inspect the single target, then update runtime state.
+    value = evaluate_expression(node.value, runtime)
+    target = node.targets[0]
 
-    Start with ast.Name targets and append a change {kind: 'write', name: ...}.
-    Copying a tagged reference must retain its object ID; do not clone its heap list.
-    After basic assignments work, handle ast.Subscript targets with write_index.
-    All expressions go through expressions.evaluate_expression for budget checks.
-    The caller handles snapshots and rolls back a failed statement.
-    """
+    if isinstance(target, ast.Name):
+        runtime.environment[target.id] = value
+        runtime.changes.append({
+            "kind": "write",
+            "name": target.id
+        })
+        return
+
     raise EngineError(
-        "IMPLEMENTATION_REQUIRED", "Assignment handling is your implementation task.",
-        "Implement name assignment after literal evaluation; see docs/ENGINE_WALKTHROUGH.md.", node,
+        "IMPLEMENTATION_REQUIRED",
+        "Assignment target is not supported yet",
+        "Start with variable assignments",
+        node,
     )
