@@ -4,25 +4,25 @@ Only record work as personally implemented after the learner has written or mean
 
 ## Current checkpoint
 
-Literal evaluation in `backend/engine/expressions.py`, inside `evaluate_node`. Status: seven focused checks passed after pulling learner commit `66678bbb7232c14daca9102034687bb22efa1211` ("code i wrote myself"). The assistant has not modified the learner's engine implementation. Broader expression behavior has now been tested; nine missing-location checks still fail. Assignment guidance remains gated on a passing expression suite.
+Expression evaluation passed all 85 focused checks after learner commit `86591aeb84be99dedc831b11e3c47e795275d5fd` fixed the seven runtime helper calls. All completed expression checks run by default. The assistant has not edited the learner's engine implementation. The active exercise is now name assignment in `backend/engine/statements.py`; see ASSIGNMENT_CHECKPOINT.md.
 
 Run from `codelens/backend`, with the virtual environment active:
 
 ```sh
-python -m pytest --run-student tests/test_student_literals.py -q
+python -m pytest --run-student tests/test_student_assignments.py -q
 ```
 
-Seven assistant-authored acceptance checks cover scalar tags, unchanged memory, work ticks, and source-aligned literal snapshots. All seven now pass and run in the default suite as regression tests. Negative literals such as `-3` require unary arithmetic and belong to a later checkpoint.
+The 12 assistant-authored assignment checks intentionally remain opt-in while statements.py is a placeholder. The completed 85 expression checks, including literals, unary arithmetic, references, and diagnostics, run in the default suite.
 
 ## Ownership and evidence
 
 | Part | Status | Learner evidence | Assistance |
 | --- | --- | --- | --- |
 | Literal evaluation | Seven focused checks passed | Commit 66678bb, evaluate_node Constant branch | Explanation, scalar helper, seven assistant-authored checks |
-| Variable reads | Values/read events pass; error location fails | Commit 66678bb, Name branch | Existing read_name helper |
-| Assignment | Not started | None recorded yet | Placeholder and broader acceptance targets |
-| Arithmetic | Normal/type/division cases pass; result-limit location fails | Commit 66678bb, BinOp and UnaryOp branches | Runtime helpers and broader acceptance targets |
-| Arrays | Values/identity/indexing pass; helper error locations fail | Commit 66678bb, List and Subscript branches | Heap/index helpers and broader acceptance targets |
+| Variable reads | Focused checks passed, including error locations | Commits 66678bb and 86591ae | Existing read_name helper |
+| Assignment | Active learner exercise; not implemented | None recorded yet | Walkthrough, placeholder, and 12 new focused targets |
+| Arithmetic | Focused checks passed, including result-limit location | Commits 66678bb and 86591ae | Runtime helpers and broader acceptance targets |
+| Arrays | Expression/reference/diagnostic checks passed; assignment separate | Commits 66678bb and 86591ae | Heap/index helpers and broader acceptance targets |
 
 After each checkpoint, record the exact functions changed, tests personally written or modified, test commands/results, commit hash, and a short learner-authored explanation. Record assistance and fixes honestly. Do not fill in the learner's reflection on their behalf.
 
@@ -54,3 +54,12 @@ The nine failing cases return correct error codes but no source line/column. The
 Seven memory checks pass. They establish expression-level allocation/reference identity, snapshot line events, unchanged old snapshots, request isolation, and rollback. Tests seed aliases and mutate through existing runtime helpers; they do not establish that learner-written assignments or index assignments work.
 
 The learner should add their own explanation of how passing the AST node preserves useful error locations. Personal test authorship and reflection remain unrecorded; assistant-authored tests are not claimed as the learner's work.
+
+
+## Expression fixes verified and assignment exercise prepared
+
+Learner commit `86591ae` supplied all seven AST-node argument fixes. All 85 expression/literal checks now pass without an opt-in flag; all earlier source-location findings are resolved. The full default suite passed 160 tests before and after adding the next exercise. Skipped targets increased from 15 to 27 because 12 name-assignment exercises were added; no completed expression checks are skipped.
+
+The learner owns expression dispatch, variable reads, integer arithmetic, unary operations, list creation/indexing, and these diagnostic fixes (commits 66678bb and 86591ae). Assistant-authored runtime helpers, tests, and walkthroughs are recorded separately. No learner-authored tests or reflection are yet recorded.
+
+The learner's next work is execute_assignment for Name targets, not array-index targets. The assistant provided a guide and failing opt-in acceptance tests but left statements.py unchanged. After the learner implements it, run the focused assignment file, inspect snapshot writes and aliases, and record the learner's own explanation and tests before advancing.

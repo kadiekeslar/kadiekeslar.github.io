@@ -1,5 +1,7 @@
 # CodeLens backend scaffold review
 
+Current status: expression diagnostic findings resolved in learner commit `86591ae`; name assignment is the active unfinished exercise. Historical results below describe earlier checkpoints.
+
 Date: December 1, 2026. Reviewed the stage working tree based on commit `fd099a7ce40e7b19927e7f8e370376df53da3d59`. This review is included in the commit titled `feat: scaffold CodeLens backend and learner engine tasks`; use Git history for that resulting commit's hash.
 
 ## Scope and results
@@ -62,3 +64,19 @@ The cause is omitted node arguments at expressions.py line 22 (read_name), line 
 Behavior checks passed for variables, arithmetic precedence/associativity, integer floor division/remainder with signs, unary operations, mixed/nested/empty lists, valid positive/negative/computed indexes, expected error codes, and configured runtime budgets. Seven memory tests passed for shared IDs, nested references, read events, source-aligned snapshots, earlier-state detachment, deterministic object IDs, independent requests, and rollback after partially allocating a failed expression.
 
 Limit of verification: assignment is still a placeholder. Alias fixtures seed existing memory and mutation checks use runtime helpers explicitly. No passing result is claimed for user-program variable assignment or array-index assignment. Assignment teaching is deferred until the nine diagnostic regressions pass. Public execution isolation and deployment are still out of scope.
+
+
+## Expression fix verification and assignment handoff
+
+Reviewed learner commit `86591aeb84be99dedc831b11e3c47e795275d5fd`: all seven scalar/read_name/allocate_list/read_index calls carry the current AST node. The assistant did not alter expressions.py or statements.py. All nine missing-location regressions now pass; the earlier medium finding is closed.
+
+| Check | Result |
+| --- | --- |
+| `python -m pytest tests/test_expression_behavior.py tests/test_expression_diagnostics.py tests/test_expression_memory.py tests/test_student_literals.py -q` | 85 passed, without --run-student |
+| Full suite before new exercise | 160 passed, 15 pending assignment targets skipped |
+| Full suite after adding test_student_assignments.py | 160 passed, 27 pending assignment targets skipped |
+| Explicit new assignment exercise baseline | 12 expected failures at the intentionally unfinished assignment function |
+| Engine diff in this assistant checkpoint | Empty |
+| Whitespace check before commit | Passed |
+
+The expression tests were already enabled by default and remain so. The added assignment tests are clearly marked student and gated by --run-student; they do not hide any completed expression behavior. Index assignment remains outside the active name-assignment exercise. Guidance explains environment writes, tagged references, change events, and interpreter-owned rollback/snapshots without providing the function implementation. Public process isolation, CI, interface work, and deployment remain later milestones.

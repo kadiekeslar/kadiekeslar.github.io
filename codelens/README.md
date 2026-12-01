@@ -2,7 +2,7 @@
 
 CodeLens will let visual learners edit Python and see variables and memory change through SVG diagrams. This milestone provides the backend infrastructure and the frontend API contract. There is no visual interface or deployed application yet.
 
-**Expression evaluation is learner-authored work in progress; assignment is still intentionally unfinished.** Submitting `x = 1` currently returns an `IMPLEMENTATION_REQUIRED` diagnostic. An empty or comment-only program completes. The parser recognizes a small language; recognition does not mean evaluation is implemented.
+**Expression evaluation for the current subset is implemented and tested; assignment is still intentionally unfinished.** Submitting `x = 1` currently returns an `IMPLEMENTATION_REQUIRED` diagnostic. An empty or comment-only program completes. The parser recognizes a small language; recognition does not mean evaluation is implemented.
 
 ## Run locally
 
@@ -36,7 +36,7 @@ python -m pytest -q
 python -m pytest --run-student tests/test_student_engine.py -q
 ```
 
-The first command tests the infrastructure and the completed literal checkpoint; it explicitly skips the remaining learner acceptance tests. The second enables those tests: they are expected to fail until your implementation is ready. Skipped tests do not count as completed expression/assignment support. To work incrementally, use `-k integer_expression` or another test name. Add your own tests as you implement each case.
+The first command tests the infrastructure and all completed expression checkpoints; it explicitly skips the remaining learner acceptance tests. The second enables those tests: they are expected to fail until your implementation is ready. Skipped tests do not count as completed expression/assignment support. To work incrementally, use `-k integer_expression` or another test name. Add your own tests as you implement each case.
 
 The frontend currently contains only types, an API client, and reserved folders. From the repository root, with Node.js and npm installed, run:
 
@@ -48,7 +48,7 @@ npm run typecheck
 
 There is no frontend start/build command yet. React and the SVG interface come in a later milestone.
 
-Current expression review: 76 focused checks pass and nine source-location checks fail. The default suite has 151 passed, nine failed, and 15 remaining learner targets skipped. The failures are preserved for the learner to fix; see [REVIEW.md](docs/REVIEW.md). The evaluator's runtime helper calls need the AST node to retain diagnostic locations. Assignment guidance remains pending a passing expression checkpoint.
+Expression checkpoint complete: 85 focused checks pass, including error locations and snapshots. The default suite has 160 passed and 27 pending assignment targets skipped. All completed expression tests run by default. See [the review](docs/REVIEW.md) and [your next name-assignment exercise](docs/ASSIGNMENT_CHECKPOINT.md). Run `python -m pytest --run-student tests/test_student_assignments.py -q` from backend to enable its 12 intentionally unfinished acceptance targets.
 
 ## Engine structure
 
@@ -57,7 +57,7 @@ backend/app.py                  Flask factory, request cap, HTTP errors
 backend/api/routes.py           Health and execution endpoints
 backend/engine/parser.py        AST parsing and strict allowlist validation
 backend/engine/interpreter.py   Statement sequencing, rollback, and snapshots
-backend/engine/expressions.py   YOUR expression evaluation task
+backend/engine/expressions.py   Completed learner expression evaluator
 backend/engine/statements.py    YOUR assignment task
 backend/engine/values.py        Tagged scalars, list heap, identity, and budgets
 backend/engine/snapshots.py     Detached JSON-ready snapshots
@@ -73,7 +73,7 @@ The engine has no Flask, React, or SVG dependency. Each request creates a fresh 
 
 ## Current language boundary
 
-The parser accepts single-target assignments, scalar literals (integer, boolean, string, None), name reads, integer `+`, `-`, `*`, `//`, `%`, unary signs, list literals, integer indexing, and index assignment. Your evaluation and assignment work will make these forms executable. Boolean arithmetic is deliberately rejected by the planned evaluator. Normal Python precedence comes from the AST.
+The parser accepts single-target assignments, scalar literals (integer, boolean, string, None), name reads, integer `+`, `-`, `*`, `//`, `%`, unary signs, list literals, integer indexing, and index assignment. Expressions are executable now; name and index assignments remain learner implementation tasks. Boolean arithmetic is deliberately rejected by the planned evaluator. Normal Python precedence comes from the AST.
 
 Calls, imports, attributes, slicing, chained/destructured/augmented assignments, floats, dictionaries, conditions, loops, functions, classes, and linked lists are rejected before execution. List append is deferred. Comments and empty input are accepted. This stage never runs submitted source with `exec` or `eval`.
 
@@ -83,7 +83,7 @@ This milestone is for local development. A parent-enforced execution worker time
 
 ## Your contribution and next steps
 
-Start with [the engine walkthrough](docs/ENGINE_WALKTHROUGH.md). It explains the AST, gives implementation checkpoints, and asks you to predict traces. The two learner-owned functions contain hints but no evaluator or assignment solution. Write your code and add meaningful tests before we connect the visual interface.
+Start with [the engine walkthrough](docs/ENGINE_WALKTHROUGH.md). It explains the AST, gives implementation checkpoints, and asks you to predict traces. The expression evaluator is now verified learner work. The assignment placeholder still contains hints without a solution. Write your code and add meaningful tests before we connect the visual interface.
 
 The assistant provided infrastructure, tests, and documentation. Record your actual implementation and reasoning here as you complete the exercises. [PROMPTS.md](PROMPTS.md) tracks assistance; [REVIEW.md](docs/REVIEW.md) records the stage review. [SPEC.md](SPEC.md) contains the broader eight-hour plan.
 

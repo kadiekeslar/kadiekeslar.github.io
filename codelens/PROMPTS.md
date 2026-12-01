@@ -205,3 +205,29 @@ Reviewed the repository tree and checked that the planned change adds only the t
 - Explained the issue before any engine edits: expressions.py omits node when calling read_name (line 22), scalar (lines 18, 71, 86, 89), allocate_list (line 98), and read_index (line 105). The node is needed for diagnostic line/column. Direct arithmetic EngineError calls already provide it.
 - Left the learner's expressions.py and statements.py unchanged. Do not begin assignment guidance until the learner fixes the issue and expression tests pass. Updated contribution and review records with verified scope and outstanding failures.
 - Commit: `test: expose expression diagnostic gaps and verify memory traces` (see Git history). This is a diagnostic checkpoint with nine known failing tests, not a completed engine milestone.
+
+
+## Prompt 007 on December 1 2026
+
+### Original request
+
+> i fixed all seven runtime helper calls to include the ast node
+>
+> rerun all the expression tests and the full test suite to make sure everything passes
+>
+> if everything passes enable the completed expression tests by default and move on to statements.py
+>
+> show me what i need to implement for assignments and explain the runtime methods i need to use
+>
+> update the prompt log and commit the test updates
+
+### Verification and next checkpoint
+
+- Pulled learner commit `86591aeb84be99dedc831b11e3c47e795275d5fd` ("code i wrote myself"). Verified all seven runtime helper calls now include the AST node; no assistant edits were made to expressions.py or statements.py.
+- Expression/literal suite: 85 passed, including all nine previously failing diagnostic and terminal-snapshot locations. Ran without --run-student, confirming all completed expression checks already run by default; no marker change was needed.
+- Full suite before new exercises: 160 passed, 15 assignment-dependent targets skipped. No executed tests failed.
+- Prepared name-assignment guidance in docs/ASSIGNMENT_CHECKPOINT.md, including inputs/outputs, the expression wrapper, environment writes, change events, references, and interpreter-owned snapshots/rollback. Left the learner's assignment function untouched; index assignment remains the later exercise.
+- Added 12 opt-in checks in tests/test_student_assignments.py for name assignment values, read-before-write ordering, scalar independence, shared references, snapshot isolation, errors, and source locations. Enabled as a baseline, these 12 fail at the assignment placeholder as expected; they are not completed functionality.
+- Full default suite after adding exercises: 160 passed, 27 explicitly skipped pending assignment targets (the previous 15 plus 12 new checks). Completed expression tests remain enabled.
+- Updated README, current spec/trace status, contribution record, and review. Credited the learner's expression implementation and diagnostic fixes; assistant provided tests and guidance only.
+- Commit: `test: verify expression fixes and prepare assignment checkpoint` (see Git history).
