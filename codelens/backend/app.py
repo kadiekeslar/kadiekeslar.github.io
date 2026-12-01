@@ -1,0 +1,27 @@
+"""Local development entry point. Public worker isolation comes in a later stage."""
+
+from flask import Flask, jsonify
+from werkzeug.exceptions import HTTPException
+
+from api.routes import api
+
+
+def create_app(test_config=None):
+    app = Flask(__name__)
+    app.config.update(MAX_CONTENT_LENGTH=32 * 1024)
+    if test_config:
+        app.config.update(test_config)
+    app.register_blueprint(api, url_prefix="/api")
+
+    @app.errorhandler(HTTPException)
+    def http_error(error):
+        codes = {400: "INVALID_REQUEST", 413: "REQUEST_TOO_LARGE"}
+        return jsonify(error={"code": codes.get(error.code, "HTTP_ERROR"),
+                              "message": error.description}), error.code
+
+    @app.errorhandler(Exception)
+    def unexpected_error(error):
+        app.logger.exception("Unexpected execution infrastructure failure")
+        return jsonify(error={"code": "INTERNAL_ERROR", "message": "The server could not execute this request."}), 500
+
+    return app

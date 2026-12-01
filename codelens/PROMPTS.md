@@ -74,3 +74,52 @@ Specification checked against the original request and read back for scope, arch
 ### Verification and commit
 
 Reviewed the repository tree and checked that the planned change adds only the two CodeLens documents. No application tests exist yet. Repository milestone commit: `docs: add CodeLens project specification and prompt history` (see Git history).
+
+
+## Prompt 003 on December 1 2026
+
+### Original request
+
+> now lets start building the core of the project based on the spec
+>
+> start by setting up the frontend and backend file structure inside the codelens folder without changing anything else in my portfolio
+>
+> i want to focus on getting the execution engine working first before building the actual interface
+>
+> set up the flask backend, the ast parser, the execution trace structure, and the api endpoint that will eventually communicate with the frontend
+>
+> leave the expression evaluation and assignment logic for me to implement myself since i need to write a substantial part of the code
+>
+> walk me through how these parts work and give me guidance on what i need to implement without just giving me the entire solution
+>
+> for now focus on supporting basic variables, arithmetic, assignments, and simple arrays before moving on to more complicated things like linked lists
+>
+> make sure the execution engine records snapshots so we can eventually visualize how memory and variables change after each line of code
+>
+> start writing tests for the parts we implement and make sure we handle invalid code and unsupported syntax properly
+>
+> keep everything simple and avoid overengineering since i only have around 8 hours for this project
+>
+> update the prompt log and commit the changes once this stage is working
+>
+> dont move on to building the visual interface yet
+
+### Outcome and decisions
+
+- Added `backend/` with Flask factory/routes, AST parser/allowlist, bounded runtime values and list heap, detached snapshots, diagnostic handling, and per-statement rollback.
+- Left `expressions.evaluate_node` and `statements.execute_assignment` as learner-owned placeholders. Nonempty accepted programs honestly return `IMPLEMENTATION_REQUIRED`; empty programs complete.
+- Added default infrastructure tests and 15 explicitly opt-in learner acceptance targets. Test doubles check orchestration without providing an evaluator solution.
+- Added `frontend/` types/client/configuration and empty future component directories. No React interface, SVG renderer, or frontend dev server was built.
+- Added README, stage trace contract, engine walkthrough, examples, and implementation review; updated the spec's current status.
+- Narrowed the initial integer cap to 53 bits to preserve exact numbers in JavaScript. Calls, control flow, append, and linked lists remain deferred.
+- All changes are confined to `codelens/`; existing portfolio files and workflows are preserved. Public hosting isolation, GitHub Actions, and deployment remain future work.
+
+### Verification and commit
+
+- Backend default suite: 75 passed, 15 learner tests explicitly skipped.
+- Enabled learner suite: 15 failed as expected at the intentionally unfinished functions; these are not counted as passing functionality.
+- Frontend: `npm run typecheck` passed.
+- Dependency check: `python -m pip check` passed.
+- Real localhost Flask smoke: health endpoint, empty program, implementation-required response, syntax error, and unsupported import all returned the expected JSON outcomes. Development server stopped afterward.
+- Diff review and whitespace checks performed before the milestone commit; see `docs/REVIEW.md`.
+- Milestone commit: `feat: scaffold CodeLens backend and learner engine tasks` (see Git history).
