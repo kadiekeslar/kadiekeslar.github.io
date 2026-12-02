@@ -10,12 +10,15 @@ from .. import expressions, statements
 
 EXTRA = {ast.For, ast.While, ast.If, ast.Compare, ast.Eq, ast.NotEq, ast.Lt,
          ast.LtE, ast.Gt, ast.GtE, ast.BoolOp, ast.And, ast.Or, ast.Not,
-         ast.Call, ast.Pass, ast.Break, ast.Continue}
+         ast.Call, ast.Pass, ast.Break, ast.Continue, ast.Is, ast.IsNot,
+         ast.FunctionDef, ast.arguments, ast.arg, ast.Return, ast.AugAssign}
 OPS = {ast.Eq: operator.eq, ast.NotEq: operator.ne, ast.Lt: operator.lt,
        ast.LtE: operator.le, ast.Gt: operator.gt, ast.GtE: operator.ge}
 
 class Break(Exception): pass
 class Continue(Exception): pass
+class Return(Exception):
+    def __init__(self, value): self.value = value
 
 def fail(node, message):
     raise EngineError("UNSUPPORTED_SYNTAX", message,
@@ -23,6 +26,7 @@ def fail(node, message):
 
 def validate(source, limits):
     tree = ast.parse(source)
+    functions = {n.name for n in tree.body if isinstance(n, ast.FunctionDef)}
     todo = [(tree, 0)]
     count = 0
     while todo:
@@ -38,8 +42,14 @@ def validate(source, limits):
             fail(node, "Use a single assignment target.")
         if isinstance(node, ast.For) and not isinstance(node.target, ast.Name):
             fail(node, "Use a single loop variable.")
-        if isinstance(node, ast.Call) and (not isinstance(node.func, ast.Name) or node.func.id not in {"range", "len"} or node.keywords):
-            fail(node, "Only range and len calls are supported.")
+        if isinstance(node, ast.Call) and (not isinstance(node.func, ast.Name) or node.func.id not in ({"range", "len"} | functions) or node.keywords):
+            fail(node, "Only range, len and declared functions are supported.")
+        if isinstance(node, ast.FunctionDef):
+            a = node.args
+            if node.decorator_list or node.returns or a.posonlyargs or a.kwonlyargs or a.vararg or a.kwarg or a.defaults or any(p.annotation for p in a.args):
+                fail(node, "Use plain positional function parameters.")
+            if node.name in {"range", "len"} or node.name.startswith("__"):
+                fail(node, "Reserved function name.")
         if isinstance(node, ast.Constant) and type(node.value) not in (int, bool, str, type(None)):
             fail(node, "Unsupported literal.")
         todo.extend((child, depth+1) for child in ast.iter_child_nodes(node))
@@ -49,6 +59,9 @@ class Executor:
     def __init__(self, runtime, recorder):
         self.r = runtime
         self.rec = recorder
+        self.functions = {}
+        self.depth = 0
+        self.globals = runtime.environment
 
     def truth(self, v):
         if v["kind"] == "ref":
@@ -61,6 +74,14 @@ class Executor:
             a = self.expr(node.left)
             for op, child in zip(node.ops, node.comparators):
                 b = self.expr(child)
+                if isinstance(op, (ast.Is, ast.IsNot)):
+                    same = a["id"] == b["id"] if a["kind"] == b["kind"] == "ref" else a["kind"] == b["kind"] == "none" or (a["kind"] == b["kind"] == "bool" and a["value"] == b["value"])
+                    if a["kind"] == b["kind"] and a["kind"] in {"int","str"}:
+                        fail(node, "Scalar identity is not modeled; use equality.")
+                    ok = not same if isinstance(op, ast.IsNot) else same
+                    if not ok: return self.r.scalar(False, node)
+                    a = b
+                    continue
                 if a["kind"] == b["kind"] == "ref":
                     if not isinstance(op, (ast.Eq, ast.NotEq)):
                         fail(node, "Ordering list references is unsupported.")
@@ -68,7 +89,10 @@ class Executor:
                     # rather than silently implementing different semantics.
                     fail(node, "List equality is not supported yet.")
                 if "ref" in (a["kind"], b["kind"]):
-                    fail(node, "Comparing lists is not supported yet.")
+                    if not isinstance(op, (ast.Eq, ast.NotEq)): fail(node, "Ordering lists against scalars is unsupported.")
+                    if isinstance(op, ast.Eq): return self.r.scalar(False, node)
+                    a = b
+                    continue
                 try:
                     ok = OPS[type(op)](a.get("value"), b.get("value"))
                 except TypeError:
@@ -93,7 +117,26 @@ class Executor:
                     return self.r.scalar(len(self.r.heap[value["id"]]["items"]), node)
                 if value["kind"] == "str":
                     return self.r.scalar(len(value["value"]), node)
-            fail(node, "Use len(list) or range in a for loop.")
+            if node.func.id in self.functions:
+                fn = self.functions[node.func.id]
+                args = [self.expr(x) for x in node.args]
+                if len(args) != len(fn.args.args): fail(node, "Incorrect number of arguments.")
+                if self.depth >= 40: raise limit_error("Function recursion limit reached.", node)
+                saved = self.r.environment
+                if self.depth == 0: self.globals = saved
+                self.r.environment = dict(self.globals)
+                self.r.environment.update({p.arg: v for p,v in zip(fn.args.args,args)})
+                self.depth += 1
+                try:
+                    self.rec.record("statement", fn)
+                    self.block(fn.body)
+                    return self.r.scalar(None,node)
+                except Return as result:
+                    return result.value
+                finally:
+                    self.depth -= 1
+                    self.r.environment = saved
+            fail(node, "Use len(list) or range in a for loop, or a declared function.")
         if isinstance(node, ast.BinOp):
             # Reuse the learner's arithmetic rules with already evaluated values.
             left, right = self.expr(node.left), self.expr(node.right)
@@ -136,7 +179,20 @@ class Executor:
 
     def block(self, nodes, in_loop=False):
         for n in nodes:
-            if isinstance(n, ast.If):
+            if isinstance(n, ast.FunctionDef):
+                if self.depth: fail(n, "Nested function declarations are not supported.")
+                self.functions[n.name] = n
+                self.record(n, lambda: None)
+            elif isinstance(n, ast.Return):
+                if not self.depth: fail(n, "return requires a function.")
+                value = self.record(n, lambda: self.expr(n.value) if n.value else self.r.scalar(None,n))
+                raise Return(value)
+            elif isinstance(n, ast.AugAssign):
+                if not isinstance(n.target, ast.Name): fail(n, "Augmented assignment currently requires a name.")
+                expr = ast.BinOp(left=ast.Name(id=n.target.id,ctx=ast.Load()),op=n.op,right=n.value)
+                ast.copy_location(expr,n)
+                self.record(n, lambda: self.assign(n.target,self.expr(expr)))
+            elif isinstance(n, ast.If):
                 test = self.record(n, lambda: self.truth(self.expr(n.test)))
                 self.block(n.body if test else n.orelse, in_loop)
             elif isinstance(n, ast.While):
