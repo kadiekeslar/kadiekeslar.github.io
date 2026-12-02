@@ -51,6 +51,7 @@ def tokenize(source, runtime, sml):
             raise limit_error("Source exceeds the byte limit.")
     except UnicodeEncodeError:
         raise EngineError("SYNTAX_ERROR", "Source contains invalid Unicode.", "Replace the invalid character.") from None
+    source = source.replace("\r\n", "\n").replace("\r", "\n")
     tokens = []
     offset = 0
     line = 1

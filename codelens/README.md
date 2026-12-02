@@ -77,7 +77,7 @@ From codelens/backend with the virtual environment active:
 python -m pytest -q -ra
 ```
 
-All completed learner checks and added language checks run by default; see docs/REVIEW.md for the latest measured counts. The legacy --run-student option is a no-op retained for old commands.
+All 260 backend tests pass by default, with no skips, including the completed learner checks and added language checks. See docs/REVIEW.md for measured verification. The legacy --run-student option is a no-op retained for old commands.
 
 From codelens/frontend:
 
@@ -87,7 +87,7 @@ npm test
 npm run build
 ```
 
-Frontend coverage includes real multilingual contract fixtures, API handling/detection ambiguity, playback, edits/stale responses, explanations, stable SVG values/references/cycles, nested/shared arrays, route collisions, and diagnostics. The fixtures are generated through Flask and checked against the actual API by backend tests. Regenerate intentionally from backend with `PYTHONPATH=. python scripts/update_frontend_fixtures.py`.
+All 56 frontend tests, type checking, and the production build pass. Coverage includes real multilingual contract fixtures, API handling/detection ambiguity, playback, edits/stale responses, explanations, stable SVG values/references/cycles, nested/shared arrays, route collisions, and diagnostics. The fixtures are generated through Flask and checked against the actual API by backend tests. Regenerate intentionally from backend with `PYTHONPATH=. python scripts/update_frontend_fixtures.py`.
 
 [The CodeLens Actions workflow](https://github.com/kadiekeslar/kadiekeslar.github.io/actions/workflows/codelens-tests.yml) runs backend checks on Python 3.11/3.14 and frontend tests/typecheck/build on Node 24. It is scoped to CodeLens paths; existing portfolio pages and workflows are preserved. See [REVIEW.md](docs/REVIEW.md) for recorded verification and [FRONTEND_READINESS.md](docs/FRONTEND_READINESS.md) for the integration review.
 

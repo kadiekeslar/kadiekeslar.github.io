@@ -8,7 +8,9 @@ def location(node, source):
     if line is None:
         return None, None
     # AST columns count UTF-8 bytes; editor columns count characters.
-    text = source.splitlines()[line - 1]
+    lines = source.splitlines()
+    # Token parsers can report EOF on the empty line after a trailing newline.
+    text = lines[line - 1] if 0 < line <= len(lines) else ""
     prefix = text.encode("utf-8")[:node.col_offset].decode("utf-8")
     return line, len(prefix) + 1
 

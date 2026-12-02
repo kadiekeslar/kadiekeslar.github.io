@@ -16,7 +16,7 @@ def detect_language(source):
     # Strip comments/strings before looking for distinctive syntax. These hints
     # choose a parser, never authorize a feature; each parser validates all input.
     text = re.sub(r'"(?:\\.|[^"\\])*"|\'(?:\\.|[^\'\\])*\'|//[^\n]*|/\*.*?\*/|\(\*.*?\*\)', ' ', source, flags=re.S)
-    if re.search(r'\b(val|fun|datatype)\s+[A-Za-z][A-Za-z_0-9]*\s|=>|::', text) and not re.search(r'\bstd\s*::', text):
+    if re.search(r'\b(val|fun|datatype)\s+[A-Za-z][A-Za-z_0-9]*(?=\s|=|\()|=>|::', text) and not re.search(r'\bstd\s*::', text):
         return "sml"
     if re.search(r'\bstd\s*::|\b(class|namespace|template)\b|#\s*include\s*<(iostream|vector|string)>', text):
         return "cpp"

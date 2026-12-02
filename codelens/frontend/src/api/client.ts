@@ -18,8 +18,8 @@ export async function executeCode(source: string, baseUrl = "", signal?: AbortSi
   try { body = await response.json(); }
   catch { throw new Error("The backend returned unreadable data. Check the Python server and try again."); }
   if (!response.ok) {
-    if (body.error?.code === "AMBIGUOUS_LANGUAGE" && Array.isArray(body.error.languages) && body.error.languages.every((l: unknown) => ["python", "c", "cpp", "sml"].includes(String(l)))) throw new LanguageChoiceError(body.error.languages);
-    throw new Error(body.error?.message ?? "Execution request failed.");
+    if (body?.error?.code === "AMBIGUOUS_LANGUAGE" && Array.isArray(body?.error.languages) && body?.error.languages.length > 0 && body?.error.languages.every((l: unknown) => typeof l === "string" && ["python", "c", "cpp", "sml"].includes(l))) throw new LanguageChoiceError(body?.error.languages);
+    throw new Error(body?.error?.message ?? "Execution request failed.");
   }
   if (!isExecutionTrace(body)) {
     throw new Error("Unsupported execution trace response.");

@@ -10,7 +10,7 @@ Language registry separates dispatch from HTTP/rendering. Python delegates to th
 
 ## Automated checkpoint
 
-- Backend: 254 tests passed, no skips, including all original Python checks plus every new engine's expressions/events/locations/errors, detached snapshots, rollback and limits.
+- Backend: 260 tests passed, no skips, including all original Python checks plus every new engine's expressions/events/locations/errors, detached snapshots, rollback and limits.
 - Frontend: 56 tests passed; TypeScript and production build passed. Real Flask fixtures now cover all four languages as well as nested/shared/cyclic Python lists and rewiring.
 - Geometric tests verify that regression scenes' routes avoid other objects/cells and don't share active collinear segments. Whole-trace planning keeps slots/canvas stable through allocations and backward replay.
 - UI checks cover removal of selectors/modes, editable source, run, play/pause, timeline/backward restoration, ambiguity clarification, friendly error location and stale response cancellation.
@@ -30,7 +30,21 @@ Language registry separates dispatch from HTTP/rendering. Python delegates to th
 
 ## Live browser verification
 
-In progress at the automated checkpoint commit; observed results will be appended after actual Vite -> Flask checks. Frontend and backend are intended to remain running at http://127.0.0.1:5173/ for the user's local review.
+Verified through the live Vite proxy and Flask API, not mocked browser data:
+
+- Python shared array mutation: two names point to one list, the changed cell shows 8 -> 10, Previous restores 8, timeline End selects the completed state, and the highlighted line follows replay.
+- Nested/shared program: row, matrix = [row, row, [5, [6]]], alias, two nested mutations, a new list, and alias[0] rewiring. Checked 1 -> 9, 6 -> 7, List 1 -> List 5, backward restoration, fading and Find this change. List 1 kept data-y 70 through later allocation/rewiring/replay.
+- C and C++: ambiguity offered just those two for initialized int declarations; choosing each produced the actual score result 5 and read/write emphasis through the same frontend.
+- SML: val bindings, arithmetic and ~ negation produced x = -6. Explanation correctly describes a new binding shadowing the old value.
+- Repeated unchanged C code remembers the clarified language; editing invalidates it. Added a regression assertion.
+- Bounds failure explains valid positions and the actual invalid index, preserves all original array values, and highlights line 2. Incomplete SML ending in a newline returns a helpful line-2 error, not a server failure.
+- Play/Pause changes state; Previous/Next, timeline, selected values, zoom and focus use saved frames. No fake execution frames or requests for backward execution.
+- Desktop layouts checked at 1440x1000 and 1280x900; narrow layout checked at 390x844. Editor/canvas are side by side on desktop, stacked on narrow screens, with no document-width overflow at 390. Large SVGs scroll inside the canvas to preserve readable cells. Temporary viewport overrides were reset.
+- Saved a desktop preview screenshot. Kept the app tab and loopback Flask/Vite servers running at http://127.0.0.1:5173/ for user feedback before any richer language/structure work.
+
+Final review fixes: robust end-of-file source locations, CRLF/CR token line handling, metadata validation, operator lexical boundaries, less crowded long labels, singular item counts, remembered ambiguity choice and a shorter completion caption. Six extra backend EOF/integer-boundary regressions bring the final local count to 260. Common errors.py handles token EOF locations; the learner's expressions.py and statements.py remain unchanged.
+
+Checkpoint commit 58e1cc5 passed all three CodeLens CI jobs (backend Python 3.11/3.14 and frontend test/typecheck/build): [Actions run](https://github.com/kadiekeslar/kadiekeslar.github.io/actions/runs/46776494555). Final follow-up review/bug-fix commit triggers those same checks again. The unrelated pre-existing Opportunity Radar workflow remains outside scope.
 
 ---
 

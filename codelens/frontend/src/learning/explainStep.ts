@@ -10,7 +10,7 @@ export function explainStep(source: string, trace: ExecutionTrace | null, index:
   const base: StepExplanation = { title: "Small steps. Big discoveries.", body: "Run your code. Then use Next to follow one instruction at a time.", why: "The pictures will show the values your program really creates.", reads: [], terms: ["variable", "list"], code: null, error: false };
   if (!snapshot) return base;
   if (snapshot.event === "initial") return { ...base, title: "A fresh start", body: "Nothing has run yet. Use Next to see the first instruction happen.", why: "Values will appear when the code creates them.", terms: ["variable", "snapshot"] };
-  if (snapshot.event === "complete") return { ...base, title: "You reached the end!", body: `Your program finished with ${Object.keys(snapshot.environment).length} named values and ${Object.keys(snapshot.heap).length} lists.`, why: "Go back to revisit a change, or edit the code and run again.", terms: ["snapshot"] };
+  if (snapshot.event === "complete") return { ...base, title: "You reached the end!", body: "Your program finished. Go back to review any step.", why: "Go back to revisit a change, or edit the code and run again.", terms: ["snapshot"] };
   const result = { ...base, code: source.split("\n")[(snapshot.line ?? 1) - 1]?.trim() ?? null };
   if (snapshot.diagnostic) {
     const error = snapshot.diagnostic;
@@ -36,7 +36,7 @@ export function explainStep(source: string, trace: ExecutionTrace | null, index:
       const aliases = namesFor(snapshot, value.id).filter(n => n !== write.name);
       const allocated = snapshot.changes.some(c => c.kind === "allocate" && c.objectId === value.id);
       return { ...result, title: allocated ? `Create a list for ${write.name}` : `${write.name} now points to ${valueText(value, labels)}`,
-        body: allocated ? `A new list holds ${snapshot.heap[value.id].items.length} items. The name ${write.name} refers to that list.` : aliases.length ? `${write.name} and ${aliases.join(", ")} now refer to the same list.` : `The name ${write.name} now refers to ${valueText(value, labels)}.`,
+        body: allocated ? `A new list holds ${snapshot.heap[value.id].items.length} ${snapshot.heap[value.id].items.length === 1 ? "item" : "items"}. The name ${write.name} refers to that list.` : aliases.length ? `${write.name} and ${aliases.join(", ")} now refer to the same list.` : `The name ${write.name} now refers to ${valueText(value, labels)}.`,
         why: allocated ? snapshot.heap[value.id].items.some(v => v.kind === "ref") ? "Some cells connect to other lists. Cells showing the same list name share its items, rather than holding separate copies." : "Each item has its own numbered cell. The first position is 0." : "Assigning a list reference shares that list; it doesn't make a new copy.", terms: ["list", "reference", "position"] };
     }
     if (trace?.language === "sml") return { ...result, title: `Bind ${write.name}`,

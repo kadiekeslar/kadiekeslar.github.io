@@ -17,7 +17,7 @@ export function Variables({ snapshot, previous, scene, technical, focus, onSelec
       onClick={() => onSelect({ name: slot.name })} onKeyDown={e => keyboardSelect(e, () => onSelect({ name: slot.name }))}>
       <title>{slot.name}: {valueText(value, scene.labels)}</title>
       <rect width={slot.width} height={slot.height} rx="18" />
-      <text className="name-label" x="20" y="32">{shorten(slot.name, 15)}</text>
+      <text className="name-label" x="20" y="32">{shorten(slot.name, 12)}</text>
       {tone && <text className="state-label" x={slot.width - 18} y="32" textAnchor="end">{tone === "write" ? "Changed" : "Read"}</text>}
       {changed && <text className="old-value" x="20" y="61">was {shorten(valueText(old, scene.labels), 20)}</text>}
       <text key={snapshot.step} className={`big-value ${changed ? "value-enter" : ""}`} x="20" y="99">{shorten(valueText(value, scene.labels), 9)}</text>

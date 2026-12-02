@@ -10,10 +10,10 @@ export function ArrayRenderer({ slot, snapshot, previous, scene, technical, mute
   const aliases = Object.entries(snapshot.environment).filter(([, v]) => v.kind === "ref" && v.id === slot.id).map(([name]) => name);
   return <g className={`array-object ${muted ? "muted" : ""} ${allocated ? "object-enter" : ""}`} data-testid={`array-${slot.id}`} data-x={slot.x} data-y={slot.y}>
     <rect className={`array-frame ${written || allocated ? "frame-changed" : ""}`} x={slot.x} y={slot.y} width={slot.width} height={slot.height} rx="20" />
-    <g role="button" tabIndex={0} aria-label={`${slot.label}, ${object.items.length} items`} onClick={() => onSelect({ objectId: slot.id })} onKeyDown={e => keyboardSelect(e, () => onSelect({ objectId: slot.id }))}>
+    <g role="button" tabIndex={0} aria-label={`${slot.label}, ${object.items.length} ${object.items.length === 1 ? "item" : "items"}`} onClick={() => onSelect({ objectId: slot.id })} onKeyDown={e => keyboardSelect(e, () => onSelect({ objectId: slot.id }))}>
       <text className="list-name" x={slot.x + 24} y={slot.y + 32}>{slot.label}</text>
-      <text className="list-context" x={slot.x + 24} y={slot.y + 57}>{shorten(aliases.length ? `Named ${aliases.join(" · ")}` : "Inside another list, or no longer named", 52)}</text>
-      <text className="list-count" x={slot.x + slot.width - 24} y={slot.y + 32} textAnchor="end">{allocated ? "New list" : written ? "Changed" : `${object.items.length} items`}</text>
+      <text className="list-context" x={slot.x + 24} y={slot.y + 57}>{shorten(aliases.length ? `Named ${aliases.join(" · ")}` : "Inside another list, or no longer named", Math.floor((slot.width - 48) / 7))}</text>
+      <text className="list-count" x={slot.x + slot.width - 24} y={slot.y + 32} textAnchor="end">{allocated ? "New list" : written ? "Changed" : `${object.items.length} ${object.items.length === 1 ? "item" : "items"}`}</text>
       {technical && <text className="technical-label" x={slot.x + slot.width - 24} y={slot.y + 57} textAnchor="end">@{slot.id}</text>}
     </g>
     {!object.items.length && <text className="empty-list-label" x={slot.x + 24} y={slot.y + 134}>An empty list. No items yet.</text>}

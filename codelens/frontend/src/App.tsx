@@ -15,7 +15,7 @@ export default function App() {
   const [source, setSource] = useState(initialCode);
   const [trace, setTrace] = useState<ExecutionTrace | null>(null);
   const [loading, setLoading] = useState(false);
-  const [language, setLanguage] = useState<string | null>(null);
+  const [language, setLanguage] = useState<Language | null>(null);
   const [choices, setChoices] = useState<Language[]>([]);
   const [requestError, setRequestError] = useState<string | null>(null);
   const sequence = useRef(0);
@@ -34,8 +34,8 @@ export default function App() {
     const id = ++sequence.current;
     setLoading(true); setRequestError(null); setTrace(null); setChoices([]);
     try {
-      const result = await executeCode(source, API_BASE_URL, controller.signal, selected);
-      if (id === sequence.current) { setTrace(result); setLanguage(result.language ?? selected ?? "python"); }
+      const result = await executeCode(source, API_BASE_URL, controller.signal, selected ?? language ?? undefined);
+      if (id === sequence.current) { setTrace(result); setLanguage(result.language ?? selected ?? null); }
     } catch (error) {
       if (id === sequence.current && !(error instanceof Error && error.name === "AbortError")) {
         if (error instanceof LanguageChoiceError) setChoices(error.languages);

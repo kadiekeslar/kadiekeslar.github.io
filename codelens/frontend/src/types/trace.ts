@@ -31,7 +31,7 @@ export interface Snapshot {
 }
 
 export interface ExecutionTrace {
-  language?: string;
+  language?: "python" | "c" | "cpp" | "sml";
   schemaVersion: 1;
   status: "completed" | "error" | "limit";
   snapshots: Snapshot[];

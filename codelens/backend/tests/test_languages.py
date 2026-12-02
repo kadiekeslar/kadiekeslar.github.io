@@ -82,7 +82,7 @@ def test_comments_and_original_locations(language, source):
 @pytest.mark.parametrize("language,prefix", [("c", "int"), ("cpp", "int"), ("sml", "val")])
 def test_all_execution_budgets(language, prefix):
     source = f"{prefix} x = 1; {prefix} y = x + 1;"
-    for limits in [replace(Limits(), ticks=1), replace(Limits(), ast_nodes=2), replace(Limits(), source_bytes=3), replace(Limits(), seconds=-1), replace(Limits(), snapshots=2)]:
+    for limits in [replace(Limits(), ticks=1), replace(Limits(), ast_nodes=2), replace(Limits(), source_bytes=3), replace(Limits(), seconds=-1), replace(Limits(), snapshots=2), replace(Limits(), trace_bytes=4500), replace(Limits(), integer_bits=1)]:
         trace = execute(source, language, limits)
         assert trace["status"] == "limit"
         assert trace["snapshots"][-1]["event"] == "error"
@@ -117,6 +117,7 @@ def test_multilanguage_api_and_legacy_python(client):
 
 def test_detection_disambiguates_keywords_used_as_names():
     assert detect_language("val = 2") == "python"
+    assert detect_language("val x=2;") == "sml"
     assert detect_language("int = 2") == "python"
     with pytest.raises(LanguageChoiceRequired):
         detect_language("int val = 2;")
@@ -142,3 +143,25 @@ def test_lexically_separate_operators(language, prefix):
     trace = execute(f"{prefix} x = {expression};", language)
     assert trace["status"] == "completed"
     assert trace["snapshots"][-1]["environment"]["x"]["value"] == (-1 if language == "sml" else 3)
+
+
+@pytest.mark.parametrize("language,prefix", [("c", "int"), ("cpp", "int"), ("sml", "val")])
+def test_eof_newlines_and_locations_are_safe(client, language, prefix):
+    trace = client.post("/api/execute", json={"source": f"{prefix} x =\n", "language": language})
+    assert trace.status_code == 200
+    assert trace.json["status"] == "error"
+    assert trace.json["diagnostic"]["line"] == 2
+    for ending in ["\r\n", "\r"]:
+        result = execute(f"{prefix} x = 1;{ending}{prefix} y = missing;", language)
+        assert result["diagnostic"]["line"] == 2
+
+
+@pytest.mark.parametrize("language,prefix", [("c", "int"), ("cpp", "int"), ("sml", "val")])
+def test_integer_boundaries_and_negation(language, prefix):
+    sign = "~" if language == "sml" else "-"
+    trace = execute(f"{prefix} x = {sign}2147483647 - 1;", language)
+    assert trace["status"] == "completed"
+    assert trace["snapshots"][-1]["environment"]["x"]["value"] == -(2**31)
+    trace = execute(f"{prefix} x = {sign}2147483647 - 1; {prefix} y = {sign}x;", language)
+    assert trace["diagnostic"]["code"] == "INTEGER_OVERFLOW"
+    assert trace["snapshots"][-1]["environment"] == {"x": {"kind": "int", "value": -(2**31)}}

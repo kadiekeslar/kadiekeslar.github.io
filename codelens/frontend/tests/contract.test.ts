@@ -11,6 +11,7 @@ describe("real multilingual Flask trace contract", () => {
   }
   it("rejects an unknown or malformed language", () => {
     expect(isExecutionTrace({ ...fixtures.variables.trace, language: 1 })).toBe(false);
+    expect(isExecutionTrace({ ...fixtures.variables.trace, language: ["python"] })).toBe(false);
     expect(isExecutionTrace({ ...fixtures.variables.trace, language: "rust" })).toBe(false);
   });
   it("rejects a dangling reference", () => {

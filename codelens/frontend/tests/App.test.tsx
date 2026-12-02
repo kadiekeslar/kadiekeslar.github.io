@@ -67,7 +67,7 @@ it("shows a compact error explanation with the failed line and last valid memory
 });
 it("asks for a language only after an ambiguous detection response, then reruns with that choice", async () => {
   const fetchMock = vi.fn().mockResolvedValueOnce(new Response(JSON.stringify({ error: { code: "AMBIGUOUS_LANGUAGE", languages: ["c", "cpp"] } }), { status: 409 }))
-    .mockResolvedValueOnce(respond({ ...fixtures.variables.trace, language: "c" }));
+    .mockImplementation(() => Promise.resolve(respond({ ...fixtures.variables.trace, language: "c" })));
   vi.stubGlobal("fetch", fetchMock); render(<App />);
   fireEvent.change(screen.getByRole("textbox", { name: "Code" }), { target: { value: "int x = 2;" } });
   expect(screen.queryByRole("group", { name: "Choose language" })).toBeNull(); run();
@@ -76,6 +76,8 @@ it("asks for a language only after an ambiguous detection response, then reruns 
   expect(JSON.parse(fetchMock.mock.calls[1][1].body).language).toBe("c");
   await screen.findByText("Nothing has run yet. Use Next to see the first instruction happen.");
   expect(screen.queryByRole("group", { name: "Choose language" })).toBeNull();
+  run(); await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(3));
+  expect(JSON.parse(fetchMock.mock.calls[2][1].body).language).toBe("c");
 });
 it("supports play and pause without making another execution request", async () => {
   vi.stubGlobal("fetch", vi.fn().mockResolvedValue(respond(fixtures.arrays.trace)));

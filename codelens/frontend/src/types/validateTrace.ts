@@ -18,7 +18,7 @@ function value(v: unknown): boolean {
 
 export function isExecutionTrace(input: unknown): input is ExecutionTrace {
   if (!record(input) || input.schemaVersion !== 1 || !["completed", "error", "limit"].includes(String(input.status))) return false;
-  if (input.language !== undefined && !["python", "c", "cpp", "sml"].includes(String(input.language))) return false;
+  if (input.language !== undefined && (typeof input.language !== "string" || !["python", "c", "cpp", "sml"].includes(input.language))) return false;
   if (!Array.isArray(input.snapshots) || !input.snapshots.length) return false;
   if (input.status === "completed" ? input.diagnostic !== null : !diagnostic(input.diagnostic)) return false;
   for (const [index, snapshot] of input.snapshots.entries()) {
