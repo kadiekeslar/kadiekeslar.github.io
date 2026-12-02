@@ -1,3 +1,35 @@
+# Current increment review: C arrays and pointers
+
+December 1, 2026. This section supersedes the C scalar-only status in historical reviews below. First requested memory increment; structs/control flow/allocation, broader C++ and functional SML features remain subsequent work.
+
+## Implementation and automated gates
+
+- Parsed C local declarations, 1D fixed/inferred-size arrays, typed pointers, index and dereference lvalues, address-of, and bounded pointer arithmetic using hand-written IR. No compiler, source rewriting to Python, exec/eval, or host address access.
+- Added distinct array/uninitialized/pointer values in the common schema-2 envelope. Python/C++/SML keep their existing schema-1 behavior. C's native integer range/grammar limits remain explicit.
+- Actual C array semantics: independent fixed storage, no whole-array assignment, zero-filled tail of initializers, uninitialized locals, array decay, canonical cell targets, pointer copies and shared targets. Single implicit function scope is documented; native ABI/global/scope lifetime semantics are not claimed.
+- Pointer targets identify scalar/pointer variables or exact array cells. Int-based pointee types are checked, including pointer-to-pointer and pointer arrays. NULL, invalid types, overflow, out-of-object arithmetic and invalid dereferences produce safe errors. One-past formation/moving back works; dereference fails. &* cancels without dereferencing NULL/one-past, as documented by the C standard.
+- Address events do not pretend to read values. Named indirect writes retain actual changed storage plus through metadata for accurate narratives. Array decay identifies the base address rather than reading uninitialized cell 0.
+- Transactions restore types as well as values/storage/events, preserving immutable snapshots. Source/token/depth/work/time/array/object/snapshot/trace budgets remain enforced.
+- First gate: 17 array checks passed; next gate: 26 pointer checks passed. Full backend: **310 passed**, no skips. Existing Python behavior and learner expression/assignment files are preserved.
+- Frontend: **75 passed**, TypeScript check and production build passed. Twenty real Flask fixtures shared with backend include pointer aliases, rewiring, multiple indirection, pointer arrays, NULL, uninitialized and one-past examples.
+- Geometric checks cover exact target ports, no paths through other cells/objects, no shared active collinear segments in regression scenes, stable positions and distinct alias arrowheads. Containers use boundary endpoints; cell pointers enter reserved gaps at distinct ports. Scalar/pointer variable targets and one-past markers are separate. No structure-selection UI.
+
+## Review findings
+
+- Fixed parser EOF rewind so incomplete C ending on a newline reports line 2 rather than the preceding equals token.
+- Kept lexer extensions opt-in for C, preserving the prior C++/SML subsets. Updated the obsolete array-unsupported expectation to a still-unsupported struct program.
+- Distinguished base-address conversion from reading cell 0. Added direct event regression coverage.
+- Spread alias pointer endpoints across cell ports, used smaller pointer arrowheads and moved C index labels clear of entry paths. Kept array-binding routes in the header, separate from cell-pointer entry lanes.
+- Reference/array/pointer/uninitialized tags and metadata are validated before rendering. Schema 1 cannot silently accept schema-2 memory. Missing storage/variables, invalid offsets, corrupt targets and beyond-one-past positions are rejected.
+- Reviewed semantic subset against [WG14 N1570](https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf), relevant sections noted in CONTRIBUTIONS.md. Restrictions include no pointer-to-whole-array, general casts, multidimensional/VLA, multiple declarators, function/block lifetimes, or general constant-expression null conversion. NULL is a built-in zero spelling for this teaching subset.
+- No user-authored Python changes, portfolio edits, dependency additions or public deployment. Cooperative interpretation limits remain distinct from OS worker isolation required before hosting publicly.
+
+## Live review
+
+In progress at the first memory checkpoint commit. Actual Flask/Vite checks already showed p moving a[0] -> a[1], two aliases targeting the same cell, *p changing 8 -> 10, and Previous restoring 8 without moving slots. Final live checks/follow-up commit will record scalar targets, one-past/NULL/uninitialized behavior and local handoff.
+
+---
+
 # Current checkpoint review: minimal workspace and language adapters
 
 December 1, 2026. This section supersedes earlier UI/status statements; historical reviews follow below.

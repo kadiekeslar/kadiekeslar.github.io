@@ -20,7 +20,7 @@ def detect_language(source):
         return "sml"
     if re.search(r'\bstd\s*::|\b(class|namespace|template)\b|#\s*include\s*<(iostream|vector|string)>', text):
         return "cpp"
-    if re.search(r'\b(int|char|void|struct|float|double)\s+[A-Za-z_*]|#\s*include', text):
+    if re.search(r'\b(int|char|void|struct|float|double)\s+[A-Za-z_*]|\bint\s*\*+\s*[A-Za-z]|#\s*include', text):
         raise LanguageChoiceRequired(["c", "cpp"])
     if ";" in text:
         raise LanguageChoiceRequired(["python", "c", "cpp", "sml"])

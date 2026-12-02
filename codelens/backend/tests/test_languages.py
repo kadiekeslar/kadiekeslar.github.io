@@ -38,7 +38,7 @@ def test_runtime_errors_keep_last_snapshot(language, prefix, expression, code):
     ("c", "int x = 1; while (1) {}"), ("cpp", "int x = 1; system(1);"),
     ("sml", "val x = 1; fun loop x = loop x;"),
     ("c", 'int x = 1; int y = "hello";'), ("cpp", "int x = 1; int y = x / 0;"),
-    ("sml", "val x = 1; val y = [1, 2];"), ("c", "int a[2] = {1,2};"),
+    ("sml", "val x = 1; val y = [1, 2];"), ("c", "struct Node { int value; };"),
     ("cpp", "class A {};"), ("sml", "val x = 1; x = 2;"),
     ("c", "int x = 1; int y = 01;"), ("sml", "val x = -1;"),
 ])

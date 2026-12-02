@@ -32,6 +32,18 @@ export function explainStep(source: string, trace: ExecutionTrace | null, index:
   if (write && "name" in write) {
     const value = snapshot.environment[write.name];
     const old = previous?.environment[write.name];
+    if (value.kind === "uninitialized") return { ...result, title: `Reserve storage for ${write.name}`, body: `${write.name} has storage, but no value has been assigned yet.`, why: "Taking its address is allowed. Reading it before assignment is an error.", terms: ["variable"] };
+    if (value.kind === "pointer") {
+      const targetText = (pointer: typeof value) => !pointer.target ? "no target (NULL)" : "name" in pointer.target ? pointer.target.offset ? `one past ${pointer.target.name}` : pointer.target.name : pointer.target.index === snapshot.heap[pointer.target.objectId].items.length ? `one past the end of ${labels[pointer.target.objectId] ?? "the array"}` : `${labels[pointer.target.objectId] ?? "the array"}[${pointer.target.index}]`;
+      const shared = value.target ? Object.entries(snapshot.environment).filter(([name, item]) => name !== write.name && item.kind === "pointer" && JSON.stringify(item.target) === JSON.stringify(value.target)).map(([name]) => name) : [];
+      const prefix = write.through ? `Writing through ${write.through}, ` : "";
+      return { ...result, title: `Set ${write.name}'s target`, body: prefix + (old?.kind === "pointer" ? `${write.name} changes its target from ${targetText(old)} to ${targetText(value)}.` : value.target ? `${write.name} now points to ${targetText(value)}.${shared.length ? ` It shares that target with ${shared.join(", ")}.` : ""}` : `${write.name} is NULL: it has no target.`), why: "A pointer stores a simulated address. Reassigning the pointer changes its arrow; dereferencing accesses the target's stored value.", terms: ["reference", "variable"] };
+    }
+    if (value.kind === "ref" && snapshot.heap[value.id].kind === "array") {
+      const array = snapshot.heap[value.id];
+      const uninitialized = array.items.every(item => item.kind === "uninitialized");
+      return { ...result, title: `Create array ${write.name}`, body: `${write.name} reserves ${array.items.length} numbered ${array.items.length === 1 ? "cell" : "cells"}.${uninitialized ? " No values have been assigned yet." : " Each cell holds its own stored value."}`, why: "C arrays have a fixed length. A pointer can refer to one particular cell without copying it.", terms: ["position", "reference"] };
+    }
     if (value.kind === "ref") {
       const aliases = namesFor(snapshot, value.id).filter(n => n !== write.name);
       const allocated = snapshot.changes.some(c => c.kind === "allocate" && c.objectId === value.id);
@@ -43,13 +55,16 @@ export function explainStep(source: string, trace: ExecutionTrace | null, index:
       body: old ? `A new binding of ${write.name} holds ${valueText(value, labels)}, shadowing the earlier value ${valueText(old, labels)}.` : `${write.name} now holds ${valueText(value, labels)}.`,
       why: "SML val bindings are immutable. Reusing a name makes a new binding; it does not mutate the old value.", terms: ["variable"] };
     return { ...result, title: old ? `Update ${write.name}` : `Give ${write.name} a value`,
-      body: old ? `${write.name} changes from ${valueText(old, labels)} to ${valueText(value, labels)}.` : `${write.name} now holds ${valueText(value, labels)}.`,
-      why: snapshot.changes.some(c => c.kind === "read" && "index" in c) ? "A list position selects one item. Negative positions count from the end: -1 selects the last item." : result.reads.length ? "The engine reads the values it needs first, then stores the result under this name." : "The assignment gives the value on the right to the name on the left.", terms: snapshot.changes.some(c => "index" in c) ? ["variable", "position"] : ["variable"] };
+      body: write.through ? `Writing through ${write.through} changes ${write.name} from ${valueText(old, labels)} to ${valueText(value, labels)}.` : old ? `${write.name} changes from ${valueText(old, labels)} to ${valueText(value, labels)}.` : `${write.name} now holds ${valueText(value, labels)}.`,
+      why: snapshot.changes.some(c => c.kind === "read" && "index" in c) ? trace?.language === "c" ? "The array position identifies one stored cell." : "A list position selects one item. Negative positions count from the end: -1 selects the last item." : result.reads.length ? "The engine reads the values it needs first, then stores the result under this name." : "The assignment gives the value on the right to the name on the left.", terms: snapshot.changes.some(c => "index" in c) ? ["variable", "position"] : ["variable"] };
   }
   if (write && "index" in write) {
     const names = namesFor(snapshot, write.objectId);
     const old = previous?.heap[write.objectId]?.items[write.index];
     const value = snapshot.heap[write.objectId].items[write.index];
+    if (snapshot.heap[write.objectId].kind === "array") return { ...result, title: `Change ${labels[write.objectId]}[${write.index}]`,
+      body: `${write.through ? `Writing through ${write.through} changes` : "Change"} ${labels[write.objectId] ?? "the array"}[${write.index}] from ${valueText(old, labels)} to ${valueText(value, labels)}.`,
+      why: "The pointer or index identifies this exact stored cell. Other cells and pointer targets stay in place.", terms: ["position", "reference"] };
     const incoming = Object.entries(snapshot.heap).flatMap(([id, object]) => object.items.flatMap((item, index) => item.kind === "ref" && item.id === write.objectId ? [`position ${index} in ${labels[id] ?? "another list"}`] : []));
     return { ...result, title: `Change position ${write.index} in ${labels[write.objectId] ?? "the list"}`,
       body: `Replace ${valueText(old, labels)} with ${valueText(value, labels)} in this cell.`,

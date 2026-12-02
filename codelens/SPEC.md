@@ -1,6 +1,6 @@
 # CodeLens project specification
 
-Current direction, December 1, 2026: a minimal code-to-visuals workspace. This revision supersedes the earlier guided-learning/two-mode interface and the original eight-hour linked-list release plan. The user will test this local checkpoint before expansion.
+Current direction, December 1, 2026: a minimal code-to-visuals workspace. This revision supersedes the earlier guided-learning/two-mode interface and the original eight-hour linked-list release plan. Current increment: the user requested richer language support, beginning with C arrays and pointers, tested before the next feature group.
 
 ## Purpose and scope
 
@@ -13,7 +13,7 @@ Current controls: Run, Play/Pause, Previous step, Next step, Restart, and a visi
 | Language | Accepted now | Explicitly deferred |
 | --- | --- | --- |
 | Python | Existing learner-authored AST evaluator: scalar values, integer arithmetic, lists, nested/shared/cyclic lists, reads and name/index assignments | Calls, conditions/loops, functions/classes, linked lists, imports |
-| C | Initialized `int` declarations, reassignment, decimal integers, reads, parentheses, unary signs, `+ - *`; snippets or a single `int main() { ... }` with optional final `return 0;`; C comments | Arrays, pointers, structs, allocation, scopes/functions, includes, division, I/O |
+| C | Ints, local fixed/inferred-size 1D arrays, indexing, typed pointers with address-of/dereference/copy/reassignment/multiple indirection, arrays of pointers, bounded pointer arithmetic/difference, NULL, uninitialized storage; snippets or main wrapper | Structs/fields, malloc/free/lifetimes, linked lists, loops/conditionals, functions, casts, includes, division, I/O |
 | C++ | Separate engine entry point, currently the same scalar `int` subset as C | Classes, objects, vectors, references, templates, libraries, containers |
 | SML | Immutable integer `val` bindings, name reads, shadowing, `+ - *`, parentheses, `~` negation, optional semicolons between declarations, nested comments | Lists, sequences, recursion, pattern matching, closures/higher-order functions, trees, parallelism |
 
@@ -35,7 +35,7 @@ React playback <- validated JSON snapshots <- environment, heap, changes, diagno
 - `backend/api/routes.py`: HTTP validation, optional language input, ambiguity response, health.
 - `backend/engine/languages/__init__.py`: explicit language registry and detector.
 - `backend/engine/languages/python.py`: delegates to the unchanged learner Python interpreter.
-- `backend/engine/languages/c.py`, `cpp.py`, `sml.py`: separate semantic entry points. C/C++ share the initial integer policy; SML has immutable binding policy.
+- `backend/engine/languages/c.py`, `cpp.py`, `sml.py`: separate entry points. C now has c_parser.py (lvalue/declaration/expression IR) and c_memory.py (typed symbolic storage and transactions). C++ keeps scalar policy; SML has immutable binding policy.
 - `backend/engine/languages/scalars.py`: bounded tokenizer, hand-written expression/statement parser, small internal representation, scalar execution. No source-to-Python translation and no host-code execution.
 - `backend/engine/{parser,interpreter,expressions,statements}.py`: original Python AST implementation.
 - `backend/engine/{values,snapshots,limits,errors}.py`: shared tagged values, detached snapshots, budgets, safe diagnostics. No rendering/Flask dependencies.
@@ -48,7 +48,7 @@ React playback <- validated JSON snapshots <- environment, heap, changes, diagno
 - `backend/tests/`, `frontend/tests/`: semantic, contract, rendering, and UI regression checks; real shared API fixtures.
 - `docs/`: trace contract, review, ownership and earlier learner walkthroughs; `PROMPTS.md`: assistance history.
 
-Engine output must remain independent of SVG, colors, layout, timing, and Flask. Engine adapters accept source/limits and return the same schema. Version 1 represents sequential scalars and Python lists; scope/lifetime metadata, richer objects, call stacks, and scheduler events need a coordinated schema extension before they are supported.
+Engine output must remain independent of SVG, colors, layout, timing, and Flask. Engine adapters accept source/limits and return the same schema. Version 1 preserves the existing Python/C++/SML contract. C now returns version 2 in the common envelope, adding array storage, symbolic pointer targets, uninitialized values, address events and indirect-write metadata; scope/lifetime metadata, richer objects, call stacks, and scheduler events need a coordinated schema extension before they are supported.
 
 ## Educational rendering rules
 
@@ -63,11 +63,11 @@ Engine output must remain independent of SVG, colors, layout, timing, and Flask.
 
 ## Expansion sequence after local feedback
 
-1. Confirm the minimal workspace works for the learner. Avoid more UI modes or feature expansion during this checkpoint.
-2. Add fixed-size C arrays and explicit bounded stack storage; add C++ vector value/copy semantics and SML immutable list/cons semantics independently. Do not reuse Python aliasing rules where language semantics differ.
-3. Add bounded functions/control flow and explicit scope/call frames. Then safe pointers, structs, heap allocation/lifetime in C; classes/objects/references in C++; recursion/pattern matching/closures in SML.
-4. Add evidence-based node/tree/graph layouts and call stacks, with raw-memory fallback.
-5. Add deterministic bounded scheduling events before parallel execution lanes/dependency graphs. Separate sequential/parallel semantics and demonstrate actual dependencies.
+1. C array gate passed, then pointer gate passed: actual typed local storage and exact-target arrows. Preserve the minimal interface. First memory checkpoint is testable locally.
+2. Next C gates: bounded loops/conditionals with actual condition/iteration traces; structs/typed field targets; simulated malloc/free with allocation identity, lifetime checks and use-after-free/double-free diagnostics; then linked-list traversal/update using those actual objects. Do not fake linked-list recognition from array shape or variable names.
+3. C++ gates: pointers/references with separate semantics, structs/basic classes, vectors with copy/reallocation/invalidation rules, new/delete lifetime checks, then linked lists/binary trees and bounded control flow. C++ currently remains scalar-only until these gates pass.
+4. SML gates: immutable lists/tuples, cons/concatenation, scoped let, pattern matching, functions/closures and bounded recursion/call frames, then map/filter/reduce. Preserve immutable identity and captured bindings, not Python aliases or name mutation. These remain requested pending work.
+5. Add verified node/tree/graph layouts and call stacks with memory fallback, then deterministic bounded scheduling events before parallel execution lanes/dependency graphs.
 
 This broader vision exceeds an eight-hour project. Each addition needs language semantics, common-schema updates, rendering, tests, and a review rather than a new canned animation.
 
@@ -88,3 +88,16 @@ Local-only checkpoint. No submitted source reaches exec/eval, a compiler, shell,
 These cooperative budgets are not process isolation. Before any public deployment, implement a separate restricted worker with a hard external timeout, OS memory/CPU/process/output limits, no network/secrets/filesystem access, bounded concurrency/queueing and cancellation/cleanup. Test malicious, deeply nested and oversized inputs plus killed workers. Health currently reports publicExecutionReady false. Do not expose the development Flask server or claim a sandbox is already implemented.
 
 Keep the local frontend/backend running for user review. A public backend host and deployed app remain required eventual deliverables; GitHub Pages alone cannot run Flask. Portfolio files stay unchanged. Learner-authored tests/reflection remain the learner's responsibility; assistance is recorded honestly in CONTRIBUTIONS.md and PROMPTS.md.
+
+
+## C memory checkpoint details
+
+C snippets are local function-body code, with a single persistent scope in this increment. Scalars live under unique declared names; arrays are stable storage objects tagged array/storage=stack, even though the shared wire field is named heap. An array binding uses a ref only to identify its storage. In expressions, array-to-pointer conversion yields the address of cell 0. Whole-array assignment and pointer-to-whole-array declarations are rejected.
+
+A pointer value carries an int-based pointee type and a symbolic target: a variable name plus offset 0/1, or an object ID plus cell index. Zero/NULL conversion is limited to literal 0 or NULL. Pointer copies copy addresses; writes through a pointer update its target, never an independent copy. Explicit pointer-to-pointer types and arrays of pointers are checked. Pointer arithmetic stays in one object, permitting a one-past value but disallowing its dereference. No host address is read, fabricated, or executed.
+
+Uninitialized storage is tagged and visible; taking its address is permitted, reading its value fails. Array initialization zero-fills remaining cells (including null pointers for pointer arrays). Every statement checkpoints type declarations as well as environment/objects/events, so failures cannot leave stale types, allocations or partial writes. Existing source/work/depth/heap/list/time/snapshot/byte limits apply.
+
+Array binding arrows end at container boundaries. Pointer arrows end at exact cells or scalar/pointer variable cards; one-past positions are marked separately. Dedicated lanes and cell entry/exit gaps keep routes clear, and aliases enter distinct ports. Actual address events are distinguished from reading values. A write can identify the named pointer it was performed through, enabling precise plain-English explanations without parsing example source in React.
+
+Current grammar omits structs, loops, allocation, multi-dimensional/variable-length arrays, casts, general constant-expression null conversion and multiple declarators. Before block scopes, functions or freeing/reuse are added, introduce explicit scoped binding/allocation lifetime identities rather than reusing these single-scope variable names as addresses. Native ABI/layout/padding and pointer byte arithmetic are not simulated.

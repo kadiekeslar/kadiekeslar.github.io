@@ -93,3 +93,10 @@ The user redirected the in-progress educational redesign to a single minimal edi
 The assistant also authored engine/languages (registry, separate entry points, bounded scalar parser/executor), additional-language tests and real API fixtures, documentation, and review. These are assistant contributions. The existing learner-authored Python expressions.py and statements.py are unchanged. Reusing shared runtime/recorder infrastructure is recorded rather than claiming the new language engines are independently written compilers.
 
 SML shadowing, integer precision, language-specific unary syntax, lexical operator boundaries, validation before execution, rollback and immutable trace state were reviewed/tested with assistant help. No personal reflection or learner-authored tests are claimed by this change.
+
+
+## C arrays and pointers increment
+
+At the user's request to implement richer languages incrementally starting with C pointers/arrays, the assistant authored c_parser.py/c_memory.py, the C entry-point update, typed symbolic addresses/array storage, schema-2 validation, address/indirect-write events, exact-target rendering/routing/narratives, and regression tests/fixtures. The user-authored Python expressions.py and statements.py are unchanged. C++/SML stay at their prior scalar checkpoints; their requested expansions are not claimed as complete.
+
+The assistant reviewed C array conversion, indexing, unary address/indirection, pointer arithmetic and initialization against WG14 N1570 sections 6.3.2.1, 6.5.2.1, 6.5.3.2, 6.5.6 and 6.7.9 (https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf). CodeLens is a bounded local-storage subset, not a conforming general compiler. Assistant-authored tests establish interpreted state/events and failure handling rather than native execution. Personal learner test authorship/reflection remain separate.

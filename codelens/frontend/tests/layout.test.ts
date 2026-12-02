@@ -11,13 +11,13 @@ function overlaps(a: Point,b: Point,c: Point,d: Point) {
   if(a.y===b.y && c.y===d.y && a.y===c.y) return Math.min(Math.max(a.x,b.x),Math.max(c.x,d.x))>Math.max(Math.min(a.x,b.x),Math.min(c.x,d.x));
   return false;
 }
-for(const name of ["arrays","nested_sharing","rewiring","cycle"] as const) {
+for(const name of ["arrays","nested_sharing","rewiring","cycle","c_arrays","c_pointers","c_scalar_pointers","c_indirection","c_one_past"] as const) {
   it(`routes ${name} outside other objects/cells without shared edge segments`, () => {
     const trace=fixtures[name].trace as ExecutionTrace; const original=JSON.stringify(trace); const scene=buildScene(trace);
     for(const snapshot of trace.snapshots) {
       const edges=activeConnections(scene,snapshot);
       for(const edge of edges) {
-        const objects=scene.objects.filter(o=>snapshot.heap[o.id] && !("objectId" in edge.source && o.id===edge.source.objectId));
+        const objects=scene.objects.filter(o=>snapshot.heap[o.id] && !("objectId" in edge.source && o.id===edge.source.objectId) && !(edge.location && "objectId" in edge.location && edge.location.objectId === o.id));
         const variables=scene.variables.filter(v=>snapshot.environment[v.name]);
         const cells=scene.objects.filter(o=>snapshot.heap[o.id]).flatMap(o=>o.cells);
         for(let i=1;i<edge.points.length;i++) for(const r of [...objects,...variables,...cells])

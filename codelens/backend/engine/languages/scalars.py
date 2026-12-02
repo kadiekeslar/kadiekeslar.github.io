@@ -45,7 +45,7 @@ def unsupported(token, message):
     return EngineError("UNSUPPORTED_SYNTAX", message, HINT, token)
 
 
-def tokenize(source, runtime, sml):
+def tokenize(source, runtime, sml, lexeme=LEXEME):
     try:
         if len(source.encode("utf-8")) > runtime.limits.source_bytes:
             raise limit_error("Source exceeds the byte limit.")
@@ -79,7 +79,7 @@ def tokenize(source, runtime, sml):
         else:
             if (not sml and text.startswith(("++", "--"))) or (sml and re.match(r"[=+*~\-]{2}", text)):
                 raise unsupported(Token(text[:2], line, column), "This combined operator isn't supported. Use spaces between separate operators.")
-            match = LEXEME.match(source, offset)
+            match = lexeme.match(source, offset)
             if not match:
                 raise unsupported(Token(source[offset], line, column), f"The character {source[offset]!r} isn't supported in this subset.")
             word = match.group()
@@ -101,10 +101,10 @@ def tokenize(source, runtime, sml):
 
 
 class Parser:
-    def __init__(self, source, runtime, *, sml=False):
+    def __init__(self, source, runtime, *, sml=False, lexeme=LEXEME):
         self.runtime = runtime
         self.sml = sml
-        self.tokens = tokenize(source, runtime, sml)
+        self.tokens = tokenize(source, runtime, sml, lexeme)
         self.index = 0
 
     @property

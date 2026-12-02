@@ -57,3 +57,21 @@ Ambiguity is HTTP 409 with {error: {code: "AMBIGUOUS_LANGUAGE", message, languag
 All engines use the same initial/statement/error/complete events and transactional snapshots. New scalar engines store integers in environment and have empty heap; these do not pretend to represent native addresses, stack frames, or physical allocation. SML shadowing exposes the latest name binding while earlier snapshots preserve previous values; closures/scoped-binding identity require a future schema extension. The initial C/C++/SML arithmetic model is checked signed 32-bit integers, while Python's existing precision is unchanged.
 
 Future richer objects, pointer lifetime, call frames, or scheduler/dependency events require types/validation/renderer/schema changes together. Shared wire fields do not imply shared language semantics.
+
+
+## Version 2: typed C array/pointer memory
+
+Python, C++ and SML keep version 1. C now returns schemaVersion 2 in the same envelope and snapshot sequence; the frontend validates both. Health advertises supportedSchemaVersions [1,2]. No layout or animation instructions are added to the engine.
+
+Additional tagged values:
+
+- {kind: "uninitialized"}: storage exists but has no readable value.
+- {kind: "pointer", pointeeType: "int" | "int*" | ..., target: null | {name, offset: 0 | 1} | {objectId, index}}: a typed symbolic address. offset 1 or index equal to array length means one-past, not a readable cell. No native numeric memory address is claimed.
+
+Storage adds {kind: "array", storage: "stack", elementType, items}. These fixed local objects live in the common heap dictionary as a wire-format container, not an assertion of native heap allocation. Array name ref values identify the array storage; array expressions decay to cell pointers in the C interpreter. Whole-array assignment is invalid.
+
+Changes add {kind: "address", name} or {kind: "address", objectId, index} to distinguish taking an address from reading a value. Array decay records its name's base address without inventing a value read of cell 0. Writes through a named pointer optionally add through: "p"; this identifies the access path while name/objectId/index still identify the actual changed storage. One-past formation never invents a read/address event for a nonexistent cell.
+
+The renderer plans stable slots and routes from actual targets across the whole trace. Container bindings, cell pointers, scalar pointers and one-past markers have different endpoints. Reverse playback restores both cell values and pointer targets without re-execution. Schema-1 pointer/array data, missing targets, invalid offsets and indexes beyond one-past are rejected by the client validator.
+
+Further fields/scopes/allocated objects and lifetime/call/scheduling events need coordinated engine, schema, validator, rendering and tests. Version 2 currently covers only the documented local C subset. Reference semantics of Python and C pointers remain separate despite their common envelope.

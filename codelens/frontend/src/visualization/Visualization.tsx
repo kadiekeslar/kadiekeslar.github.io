@@ -28,6 +28,7 @@ export function Visualization({ snapshot, previous = null, scene, technical = fa
       focus.names.add(selection.name);
       const value = snapshot.environment[selection.name];
       if (value?.kind === "ref") focus.objects.add(value.id);
+      if (value?.kind === "pointer" && value.target) { if ("name" in value.target) focus.names.add(value.target.name); else focus.objects.add(value.target.objectId); }
     } else focus.objects.add(selection.objectId);
     focus.active = true;
   }
@@ -54,11 +55,13 @@ export function Visualization({ snapshot, previous = null, scene, technical = fa
   }
   const aliases = selectedValue?.kind === "ref" ? Object.entries(snapshot.environment).filter(([, v]) => v.kind === "ref" && v.id === selectedValue.id).map(([name]) => name) : [];
   const arrow = (edge: Connection, ghost = false) => {
-    const active = !focus.active || focus.objects.has(edge.target) || ("name" in edge.source && focus.names.has(edge.source.name));
+    const active = !focus.active || focus.objects.has(edge.target) || (edge.location && "name" in edge.location && focus.names.has(edge.location.name)) || ("name" in edge.source && focus.names.has(edge.source.name));
+    const endpoint = edge.points.at(-1)!;
     return <g key={`${ghost ? "old" : "new"}:${edge.key}`} className={`connection ${active ? "" : "muted"} ${ghost ? "connection-leaving" : !oldKeys.has(edge.key) ? "connection-entering" : ""}`}
-      data-testid={ghost ? "previous-reference" : "reference-arrow"} data-target={edge.target} aria-hidden="true">
+      data-testid={ghost ? "previous-reference" : "reference-arrow"} data-target={edge.target} data-target-index={edge.location && "index" in edge.location ? edge.location.index : undefined} data-target-name={edge.location && "name" in edge.location ? edge.location.name : undefined} aria-hidden="true">
       <path d={edge.path} className="connection-clearance" />
-      <path d={edge.path} className="connection-line" pathLength="1" markerEnd={`url(#${marker})`} />
+      <path d={edge.path} className="connection-line" pathLength="1" markerEnd={`url(#${edge.location ? `${marker}-pointer` : marker})`} />
+      {edge.pastEnd && <text className="pointer-boundary" x={endpoint.x + 9} y={endpoint.y + (edge.location && "name" in edge.location ? -9 : 5)}>past end</text>}
     </g>;
   };
   return <div className="visualization">
@@ -68,7 +71,7 @@ export function Visualization({ snapshot, previous = null, scene, technical = fa
     <div ref={canvas} className={`canvas-scroll ${snapshot.event === "error" ? "canvas-error" : ""}`}>
       <svg ref={svg} role="group" aria-label="Execution memory visualization" viewBox={`0 0 ${scene.width} ${scene.height}`} style={{ width: `${100 * zoom}%`, minWidth: `${Math.min(scene.width * .78, 680) * zoom}px`, height: "auto" }}>
         <title>Values after {snapshot.event === "initial" ? "no instructions" : `step ${snapshot.step}`}</title>
-        <defs><marker id={marker} markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M0 0 L9 4.5 L0 9Z" fill="#8270cd" /></marker></defs>
+        <defs><marker id={marker} markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M0 0 L9 4.5 L0 9Z" fill="#8270cd" /></marker><marker id={`${marker}-pointer`} markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" viewBox="0 0 9 9" refX="8" refY="4.5" orient="auto"><path d="M0 0 L9 4.5 L0 9Z" fill="#8270cd" /></marker></defs>
         <Variables snapshot={snapshot} previous={previous} scene={scene} technical={technical} focus={focus.active ? focus.names : null} onSelect={setSelection} />
         {scene.objects.map(slot => {
           const object = snapshot.heap[slot.id];
@@ -81,6 +84,6 @@ export function Visualization({ snapshot, previous = null, scene, technical = fa
         {!Object.keys(snapshot.environment).length && !Object.keys(snapshot.heap).length && <g className="scene-start"><text x={scene.width / 2} y="136" textAnchor="middle">A clean slate.</text><text className="scene-start-hint" x={scene.width / 2} y="172" textAnchor="middle">Use Next to see the first value appear.</text></g>}
       </svg>
     </div>
-    <div className={`inspector ${selectedValue ? "has-selection" : ""}`} aria-live="polite">{selectedValue ? <><strong>{selectedLabel}</strong><output>{valueText(selectedValue, scene.labels)}</output>{aliases.length > 0 && <span>Shared by: {aliases.join(", ")}</span>}<button onClick={() => setSelection(null)}>Clear selection</button></> : null}</div>
+    <div className={`inspector ${selectedValue ? "has-selection" : ""}`} aria-live="polite">{selectedValue ? <><strong>{selectedLabel}</strong><output>{valueText(selectedValue, scene.labels)}</output>{selectedValue.kind === "pointer" && <span>{selectedValue.target ? "A simulated address. Follow its arrow to the target; dereferencing reads or writes that storage." : "No target. Dereferencing NULL is an error."}</span>}{selectedValue.kind === "uninitialized" && <span>No value has been assigned to this storage yet.</span>}{aliases.length > 0 && <span>Shared by: {aliases.join(", ")}</span>}<button onClick={() => setSelection(null)}>Clear selection</button></> : null}</div>
   </div>;
 }

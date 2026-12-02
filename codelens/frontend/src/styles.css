@@ -6,3 +6,5 @@
 .inspector{display:none}.inspector.has-selection{display:flex}
 @media(max-width:760px){.app-shell{height:auto;min-height:100dvh}.app-header{height:53px;padding:0 18px}.header-caption{font-size:12px}.workspace{grid-template-columns:1fr;display:flex;flex-direction:column}.code-panel{border-right:0;border-bottom:1px solid #e7e8ed;min-height:290px}.pane-heading{height:54px;padding:0 16px}.editor{height:235px;flex:auto}.stage-panel{height:650px}.controls{padding:12px 14px 18px}.transport{gap:5px}.transport button{font-size:12px;padding:8px 9px}.step-caption{padding:15px 17px;gap:9px}.visual-tools{padding:12px 15px}.language-status{font-size:11px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}.connection-leaving{display:none}}
+
+.tone-address rect{fill:#f7f2ff;stroke:#bea9dc}.tone-address .state-label,.tone-address .cell-state{fill:#76539d}.pointer-boundary{font:12px 'DM Sans',sans-serif;fill:#896ab4;paint-order:stroke;stroke:#fcfdff;stroke-width:4px}

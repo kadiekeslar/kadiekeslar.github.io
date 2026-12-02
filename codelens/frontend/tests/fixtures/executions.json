@@ -2271,7 +2271,7 @@
     "source": "int score = 2;\nint bonus = 3;\nscore = score + bonus;",
     "language": "c",
     "trace": {
-      "schemaVersion": 1,
+      "schemaVersion": 2,
       "status": "completed",
       "snapshots": [
         {
@@ -2610,6 +2610,2051 @@
       ],
       "diagnostic": null,
       "language": "sml"
+    }
+  },
+  "c_arrays": {
+    "source": "int a[3] = {4, 8, 12};\nint x = a[1];\na[1] = x + 2;",
+    "language": "c",
+    "trace": {
+      "schemaVersion": 2,
+      "status": "completed",
+      "snapshots": [
+        {
+          "step": 0,
+          "event": "initial",
+          "line": null,
+          "column": null,
+          "environment": {},
+          "heap": {},
+          "changes": [],
+          "stdout": "",
+          "diagnostic": null
+        },
+        {
+          "step": 1,
+          "event": "statement",
+          "line": 1,
+          "column": 1,
+          "environment": {
+            "a": {
+              "kind": "ref",
+              "id": "o1"
+            }
+          },
+          "heap": {
+            "o1": {
+              "kind": "array",
+              "items": [
+                {
+                  "kind": "int",
+                  "value": 4
+                },
+                {
+                  "kind": "int",
+                  "value": 8
+                },
+                {
+                  "kind": "int",
+                  "value": 12
+                }
+              ],
+              "storage": "stack",
+              "elementType": "int"
+            }
+          },
+          "changes": [
+            {
+              "kind": "allocate",
+              "objectId": "o1"
+            },
+            {
+              "kind": "write",
+              "name": "a"
+            },
+            {
+              "kind": "write",
+              "objectId": "o1",
+              "index": 0
+            },
+            {
+              "kind": "write",
+              "objectId": "o1",
+              "index": 1
+            },
+            {
+              "kind": "write",
+              "objectId": "o1",
+              "index": 2
+            }
+          ],
+          "stdout": "",
+          "diagnostic": null
+        },
+        {
+          "step": 2,
+          "event": "statement",
+          "line": 2,
+          "column": 1,
+          "environment": {
+            "a": {
+              "kind": "ref",
+              "id": "o1"
+            },
+            "x": {
+              "kind": "int",
+              "value": 8
+            }
+          },
+          "heap": {
+            "o1": {
+              "kind": "array",
+              "items": [
+                {
+                  "kind": "int",
+                  "value": 4
+                },
+                {
+                  "kind": "int",
+                  "value": 8
+                },
+                {
+                  "kind": "int",
+                  "value": 12
+                }
+              ],
+              "storage": "stack",
+              "elementType": "int"
+            }
+          },
+          "changes": [
+            {
+              "kind": "address",
+              "name": "a"
+            },
+            {
+              "kind": "read",
+              "objectId": "o1",
+              "index": 1
+            },
+            {
+              "kind": "write",
+              "name": "x"
+            }
+          ],
+          "stdout": "",
+          "diagnostic": null
+        },
+        {
+          "step": 3,
+          "event": "statement",
+          "line": 3,
+          "column": 1,
+          "environment": {
+            "a": {
+              "kind": "ref",
+              "id": "o1"
+            },
+            "x": {
+              "kind": "int",
+              "value": 8
+            }
+          },
+          "heap": {
+            "o1": {
+              "kind": "array",
+              "items": [
+                {
+                  "kind": "int",
+                  "value": 4
+                },
+                {
+                  "kind": "int",
+                  "value": 10
+                },
+                {
+                  "kind": "int",
+                  "value": 12
+                }
+              ],
+              "storage": "stack",
+              "elementType": "int"
+            }
+          },
+          "changes": [
+            {
+              "kind": "read",
+              "name": "x"
+            },
+            {
+              "kind": "address",
+              "name": "a"
+            },
+            {
+              "kind": "write",
+              "objectId": "o1",
+              "index": 1
+            }
+          ],
+          "stdout": "",
+          "diagnostic": null
+        },
+        {
+          "step": 4,
+          "event": "complete",
+          "line": null,
+          "column": null,
+          "environment": {
+            "a": {
+              "kind": "ref",
+              "id": "o1"
+            },
+            "x": {
+              "kind": "int",
+              "value": 8
+            }
+          },
+          "heap": {
+            "o1": {
+              "kind": "array",
+              "items": [
+                {
+                  "kind": "int",
+                  "value": 4
+                },
+                {
+                  "kind": "int",
+                  "value": 10
+                },
+                {
+                  "kind": "int",
+                  "value": 12
+                }
+              ],
+              "storage": "stack",
+              "elementType": "int"
+            }
+          },
+          "changes": [],
+          "stdout": "",
+          "diagnostic": null
+        }
+      ],
+      "diagnostic": null,
+      "language": "c"
+    }
+  },
+  "c_pointers": {
+    "source": "int a[3] = {4, 8, 12};\nint *p = a;\nint *q = &a[1];\np = p + 1;\n*p = 10;\nint result = *q;",
+    "language": "c",
+    "trace": {
+      "schemaVersion": 2,
+      "status": "completed",
+      "snapshots": [
+        {
+          "step": 0,
+          "event": "initial",
+          "line": null,
+          "column": null,
+          "environment": {},
+          "heap": {},
+          "changes": [],
+          "stdout": "",
+          "diagnostic": null
+        },
+        {
+          "step": 1,
+          "event": "statement",
+          "line": 1,
+          "column": 1,
+          "environment": {
+            "a": {
+              "kind": "ref",
+              "id": "o1"
+            }
+          },
+          "heap": {
+            "o1": {
+              "kind": "array",
+              "items": [
+                {
+                  "kind": "int",
+                  "value": 4
+                },
+                {
+                  "kind": "int",
+                  "value": 8
+                },
+                {
+                  "kind": "int",
+                  "value": 12
+                }
+              ],
+              "storage": "stack",
+              "elementType": "int"
+            }
+          },
+          "changes": [
+            {
+              "kind": "allocate",
+              "objectId": "o1"
+            },
+            {
+              "kind": "write",
+              "name": "a"
+            },
+            {
+              "kind": "write",
+              "objectId": "o1",
+              "index": 0
+            },
+            {
+              "kind": "write",
+              "objectId": "o1",
+              "index": 1
+            },
+            {
+              "kind": "write",
+              "objectId": "o1",
+              "index": 2
+            }
+          ],
+          "stdout": "",
+          "diagnostic": null
+        },
+        {
+          "step": 2,
+          "event": "statement",
+          "line": 2,
+          "column": 1,
+          "environment": {
+            "a": {
+              "kind": "ref",
+              "id": "o1"
+            },
+            "p": {
+              "kind": "pointer",
+              "target": {
+                "objectId": "o1",
+                "index": 0
+              },
+              "pointeeType": "int"
+            }
+          },
+          "heap": {
+            "o1": {
+              "kind": "array",
+              "items": [
+                {
+                  "kind": "int",
+                  "value": 4
+                },
+                {
+                  "kind": "int",
+                  "value": 8
+                },
+                {
+                  "kind": "int",
+                  "value": 12
+                }
+              ],
+              "storage": "stack",
+              "elementType": "int"
+            }
+          },
+          "changes": [
+            {
+              "kind": "address",
+              "name": "a"
+            },
+            {
+              "kind": "write",
+              "name": "p"
+            }
+          ],
+          "stdout": "",
+          "diagnostic": null
+        },
+        {
+          "step": 3,
+          "event": "statement",
+          "line": 3,
+          "column": 1,
+          "environment": {
+            "a": {
+              "kind": "ref",
+              "id": "o1"
+            },
+            "p": {
+              "kind": "pointer",
+              "target": {
+                "objectId": "o1",
+                "index": 0
+              },
+              "pointeeType": "int"
+            },
+            "q": {
+              "kind": "pointer",
+              "target": {
+                "objectId": "o1",
+                "index": 1
+              },
+              "pointeeType": "int"
+            }
+          },
+          "heap": {
+            "o1": {
+              "kind": "array",
+              "items": [
+                {
+                  "kind": "int",
+                  "value": 4
+                },
+                {
+                  "kind": "int",
+                  "value": 8
+                },
+                {
+                  "kind": "int",
+                  "value": 12
+                }
+              ],
+              "storage": "stack",
+              "elementType": "int"
+            }
+          },
+          "changes": [
+            {
+              "kind": "address",
+              "name": "a"
+            },
+            {
+              "kind": "address",
+              "objectId": "o1",
+              "index": 1
+            },
+            {
+              "kind": "write",
+              "name": "q"
+            }
+          ],
+          "stdout": "",
+          "diagnostic": null
+        },
+        {
+          "step": 4,
+          "event": "statement",
+          "line": 4,
+          "column": 1,
+          "environment": {
+            "a": {
+              "kind": "ref",
+              "id": "o1"
+            },
+            "p": {
+              "kind": "pointer",
+              "target": {
+                "objectId": "o1",
+                "index": 1
+              },
+              "pointeeType": "int"
+            },
+            "q": {
+              "kind": "pointer",
+              "target": {
+                "objectId": "o1",
+                "index": 1
+              },
+              "pointeeType": "int"
+            }
+          },
+          "heap": {
+            "o1": {
+              "kind": "array",
+              "items": [
+                {
+                  "kind": "int",
+                  "value": 4
+                },
+                {
+                  "kind": "int",
+                  "value": 8
+                },
+                {
+                  "kind": "int",
+                  "value": 12
+                }
+              ],
+              "storage": "stack",
+              "elementType": "int"
+            }
+          },
+          "changes": [
+            {
+              "kind": "read",
+              "name": "p"
+            },
+            {
+              "kind": "write",
+              "name": "p"
+            }
+          ],
+          "stdout": "",
+          "diagnostic": null
+        },
+        {
+          "step": 5,
+          "event": "statement",
+          "line": 5,
+          "column": 1,
+          "environment": {
+            "a": {
+              "kind": "ref",
+              "id": "o1"
+            },
+            "p": {
+              "kind": "pointer",
+              "target": {
+                "objectId": "o1",
+                "index": 1
+              },
+              "pointeeType": "int"
+            },
+            "q": {
+              "kind": "pointer",
+              "target": {
+                "objectId": "o1",
+                "index": 1
+              },
+              "pointeeType": "int"
+            }
+          },
+          "heap": {
+            "o1": {
+              "kind": "array",
+              "items": [
+                {
+                  "kind": "int",
+                  "value": 4
+                },
+                {
+                  "kind": "int",
+                  "value": 10
+                },
+                {
+                  "kind": "int",
+                  "value": 12
+                }
+              ],
+              "storage": "stack",
+              "elementType": "int"
+            }
+          },
+          "changes": [
+            {
+              "kind": "read",
+              "name": "p"
+            },
+            {
+              "kind": "write",
+              "objectId": "o1",
+              "index": 1,
+              "through": "p"
+            }
+          ],
+          "stdout": "",
+          "diagnostic": null
+        },
+        {
+          "step": 6,
+          "event": "statement",
+          "line": 6,
+          "column": 1,
+          "environment": {
+            "a": {
+              "kind": "ref",
+              "id": "o1"
+            },
+            "p": {
+              "kind": "pointer",
+              "target": {
+                "objectId": "o1",
+                "index": 1
+              },
+              "pointeeType": "int"
+            },
+            "q": {
+              "kind": "pointer",
+              "target": {
+                "objectId": "o1",
+                "index": 1
+              },
+              "pointeeType": "int"
+            },
+            "result": {
+              "kind": "int",
+              "value": 10
+            }
+          },
+          "heap": {
+            "o1": {
+              "kind": "array",
+              "items": [
+                {
+                  "kind": "int",
+                  "value": 4
+                },
+                {
+                  "kind": "int",
+                  "value": 10
+                },
+                {
+                  "kind": "int",
+                  "value": 12
+                }
+              ],
+              "storage": "stack",
+              "elementType": "int"
+            }
+          },
+          "changes": [
+            {
+              "kind": "read",
+              "name": "q"
+            },
+            {
+              "kind": "read",
+              "objectId": "o1",
+              "index": 1
+            },
+            {
+              "kind": "write",
+              "name": "result"
+            }
+          ],
+          "stdout": "",
+          "diagnostic": null
+        },
+        {
+          "step": 7,
+          "event": "complete",
+          "line": null,
+          "column": null,
+          "environment": {
+            "a": {
+              "kind": "ref",
+              "id": "o1"
+            },
+            "p": {
+              "kind": "pointer",
+              "target": {
+                "objectId": "o1",
+                "index": 1
+              },
+              "pointeeType": "int"
+            },
+            "q": {
+              "kind": "pointer",
+              "target": {
+                "objectId": "o1",
+                "index": 1
+              },
+              "pointeeType": "int"
+            },
+            "result": {
+              "kind": "int",
+              "value": 10
+            }
+          },
+          "heap": {
+            "o1": {
+              "kind": "array",
+              "items": [
+                {
+                  "kind": "int",
+                  "value": 4
+                },
+                {
+                  "kind": "int",
+                  "value": 10
+                },
+                {
+                  "kind": "int",
+                  "value": 12
+                }
+              ],
+              "storage": "stack",
+              "elementType": "int"
+            }
+          },
+          "changes": [],
+          "stdout": "",
+          "diagnostic": null
+        }
+      ],
+      "diagnostic": null,
+      "language": "c"
+    }
+  },
+  "c_scalar_pointers": {
+    "source": "int x = 1;\nint y = 2;\nint *p = &x;\nint *alias = p;\np = &y;\n*p = 7;\n*alias = 8;",
+    "language": "c",
+    "trace": {
+      "schemaVersion": 2,
+      "status": "completed",
+      "snapshots": [
+        {
+          "step": 0,
+          "event": "initial",
+          "line": null,
+          "column": null,
+          "environment": {},
+          "heap": {},
+          "changes": [],
+          "stdout": "",
+          "diagnostic": null
+        },
+        {
+          "step": 1,
+          "event": "statement",
+          "line": 1,
+          "column": 1,
+          "environment": {
+            "x": {
+              "kind": "int",
+              "value": 1
+            }
+          },
+          "heap": {},
+          "changes": [
+            {
+              "kind": "write",
+              "name": "x"
+            }
+          ],
+          "stdout": "",
+          "diagnostic": null
+        },
+        {
+          "step": 2,
+          "event": "statement",
+          "line": 2,
+          "column": 1,
+          "environment": {
+            "x": {
+              "kind": "int",
+              "value": 1
+            },
+            "y": {
+              "kind": "int",
+              "value": 2
+            }
+          },
+          "heap": {},
+          "changes": [
+            {
+              "kind": "write",
+              "name": "y"
+            }
+          ],
+          "stdout": "",
+          "diagnostic": null
+        },
+        {
+          "step": 3,
+          "event": "statement",
+          "line": 3,
+          "column": 1,
+          "environment": {
+            "x": {
+              "kind": "int",
+              "value": 1
+            },
+            "y": {
+              "kind": "int",
+              "value": 2
+            },
+            "p": {
+              "kind": "pointer",
+              "target": {
+                "name": "x",
+                "offset": 0
+              },
+              "pointeeType": "int"
+            }
+          },
+          "heap": {},
+          "changes": [
+            {
+              "kind": "address",
+              "name": "x"
+            },
+            {
+              "kind": "write",
+              "name": "p"
+            }
+          ],
+          "stdout": "",
+          "diagnostic": null
+        },
+        {
+          "step": 4,
+          "event": "statement",
+          "line": 4,
+          "column": 1,
+          "environment": {
+            "x": {
+              "kind": "int",
+              "value": 1
+            },
+            "y": {
+              "kind": "int",
+              "value": 2
+            },
+            "p": {
+              "kind": "pointer",
+              "target": {
+                "name": "x",
+                "offset": 0
+              },
+              "pointeeType": "int"
+            },
+            "alias": {
+              "kind": "pointer",
+              "target": {
+                "name": "x",
+                "offset": 0
+              },
+              "pointeeType": "int"
+            }
+          },
+          "heap": {},
+          "changes": [
+            {
+              "kind": "read",
+              "name": "p"
+            },
+            {
+              "kind": "write",
+              "name": "alias"
+            }
+          ],
+          "stdout": "",
+          "diagnostic": null
+        },
+        {
+          "step": 5,
+          "event": "statement",
+          "line": 5,
+          "column": 1,
+          "environment": {
+            "x": {
+              "kind": "int",
+              "value": 1
+            },
+            "y": {
+              "kind": "int",
+              "value": 2
+            },
+            "p": {
+              "kind": "pointer",
+              "target": {
+                "name": "y",
+                "offset": 0
+              },
+              "pointeeType": "int"
+            },
+            "alias": {
+              "kind": "pointer",
+              "target": {
+                "name": "x",
+                "offset": 0
+              },
+              "pointeeType": "int"
+            }
+          },
+          "heap": {},
+          "changes": [
+            {
+              "kind": "address",
+              "name": "y"
+            },
+            {
+              "kind": "write",
+              "name": "p"
+            }
+          ],
+          "stdout": "",
+          "diagnostic": null
+        },
+        {
+          "step": 6,
+          "event": "statement",
+          "line": 6,
+          "column": 1,
+          "environment": {
+            "x": {
+              "kind": "int",
+              "value": 1
+            },
+            "y": {
+              "kind": "int",
+              "value": 7
+            },
+            "p": {
+              "kind": "pointer",
+              "target": {
+                "name": "y",
+                "offset": 0
+              },
+              "pointeeType": "int"
+            },
+            "alias": {
+              "kind": "pointer",
+              "target": {
+                "name": "x",
+                "offset": 0
+              },
+              "pointeeType": "int"
+            }
+          },
+          "heap": {},
+          "changes": [
+            {
+              "kind": "read",
+              "name": "p"
+            },
+            {
+              "kind": "write",
+              "name": "y",
+              "through": "p"
+            }
+          ],
+          "stdout": "",
+          "diagnostic": null
+        },
+        {
+          "step": 7,
+          "event": "statement",
+          "line": 7,
+          "column": 1,
+          "environment": {
+            "x": {
+              "kind": "int",
+              "value": 8
+            },
+            "y": {
+              "kind": "int",
+              "value": 7
+            },
+            "p": {
+              "kind": "pointer",
+              "target": {
+                "name": "y",
+                "offset": 0
+              },
+              "pointeeType": "int"
+            },
+            "alias": {
+              "kind": "pointer",
+              "target": {
+                "name": "x",
+                "offset": 0
+              },
+              "pointeeType": "int"
+            }
+          },
+          "heap": {},
+          "changes": [
+            {
+              "kind": "read",
+              "name": "alias"
+            },
+            {
+              "kind": "write",
+              "name": "x",
+              "through": "alias"
+            }
+          ],
+          "stdout": "",
+          "diagnostic": null
+        },
+        {
+          "step": 8,
+          "event": "complete",
+          "line": null,
+          "column": null,
+          "environment": {
+            "x": {
+              "kind": "int",
+              "value": 8
+            },
+            "y": {
+              "kind": "int",
+              "value": 7
+            },
+            "p": {
+              "kind": "pointer",
+              "target": {
+                "name": "y",
+                "offset": 0
+              },
+              "pointeeType": "int"
+            },
+            "alias": {
+              "kind": "pointer",
+              "target": {
+                "name": "x",
+                "offset": 0
+              },
+              "pointeeType": "int"
+            }
+          },
+          "heap": {},
+          "changes": [],
+          "stdout": "",
+          "diagnostic": null
+        }
+      ],
+      "diagnostic": null,
+      "language": "c"
+    }
+  },
+  "c_indirection": {
+    "source": "int x = 2;\nint y = 3;\nint *p = &x;\nint **pp = &p;\n*pp = &y;\n**pp = 8;\nint *links[3] = {&x, &y};\n*links[0] = 9;",
+    "language": "c",
+    "trace": {
+      "schemaVersion": 2,
+      "status": "completed",
+      "snapshots": [
+        {
+          "step": 0,
+          "event": "initial",
+          "line": null,
+          "column": null,
+          "environment": {},
+          "heap": {},
+          "changes": [],
+          "stdout": "",
+          "diagnostic": null
+        },
+        {
+          "step": 1,
+          "event": "statement",
+          "line": 1,
+          "column": 1,
+          "environment": {
+            "x": {
+              "kind": "int",
+              "value": 2
+            }
+          },
+          "heap": {},
+          "changes": [
+            {
+              "kind": "write",
+              "name": "x"
+            }
+          ],
+          "stdout": "",
+          "diagnostic": null
+        },
+        {
+          "step": 2,
+          "event": "statement",
+          "line": 2,
+          "column": 1,
+          "environment": {
+            "x": {
+              "kind": "int",
+              "value": 2
+            },
+            "y": {
+              "kind": "int",
+              "value": 3
+            }
+          },
+          "heap": {},
+          "changes": [
+            {
+              "kind": "write",
+              "name": "y"
+            }
+          ],
+          "stdout": "",
+          "diagnostic": null
+        },
+        {
+          "step": 3,
+          "event": "statement",
+          "line": 3,
+          "column": 1,
+          "environment": {
+            "x": {
+              "kind": "int",
+              "value": 2
+            },
+            "y": {
+              "kind": "int",
+              "value": 3
+            },
+            "p": {
+              "kind": "pointer",
+              "target": {
+                "name": "x",
+                "offset": 0
+              },
+              "pointeeType": "int"
+            }
+          },
+          "heap": {},
+          "changes": [
+            {
+              "kind": "address",
+              "name": "x"
+            },
+            {
+              "kind": "write",
+              "name": "p"
+            }
+          ],
+          "stdout": "",
+          "diagnostic": null
+        },
+        {
+          "step": 4,
+          "event": "statement",
+          "line": 4,
+          "column": 1,
+          "environment": {
+            "x": {
+              "kind": "int",
+              "value": 2
+            },
+            "y": {
+              "kind": "int",
+              "value": 3
+            },
+            "p": {
+              "kind": "pointer",
+              "target": {
+                "name": "x",
+                "offset": 0
+              },
+              "pointeeType": "int"
+            },
+            "pp": {
+              "kind": "pointer",
+              "target": {
+                "name": "p",
+                "offset": 0
+              },
+              "pointeeType": "int*"
+            }
+          },
+          "heap": {},
+          "changes": [
+            {
+              "kind": "address",
+              "name": "p"
+            },
+            {
+              "kind": "write",
+              "name": "pp"
+            }
+          ],
+          "stdout": "",
+          "diagnostic": null
+        },
+        {
+          "step": 5,
+          "event": "statement",
+          "line": 5,
+          "column": 1,
+          "environment": {
+            "x": {
+              "kind": "int",
+              "value": 2
+            },
+            "y": {
+              "kind": "int",
+              "value": 3
+            },
+            "p": {
+              "kind": "pointer",
+              "target": {
+                "name": "y",
+                "offset": 0
+              },
+              "pointeeType": "int"
+            },
+            "pp": {
+              "kind": "pointer",
+              "target": {
+                "name": "p",
+                "offset": 0
+              },
+              "pointeeType": "int*"
+            }
+          },
+          "heap": {},
+          "changes": [
+            {
+              "kind": "address",
+              "name": "y"
+            },
+            {
+              "kind": "read",
+              "name": "pp"
+            },
+            {
+              "kind": "write",
+              "name": "p",
+              "through": "pp"
+            }
+          ],
+          "stdout": "",
+          "diagnostic": null
+        },
+        {
+          "step": 6,
+          "event": "statement",
+          "line": 6,
+          "column": 1,
+          "environment": {
+            "x": {
+              "kind": "int",
+              "value": 2
+            },
+            "y": {
+              "kind": "int",
+              "value": 8
+            },
+            "p": {
+              "kind": "pointer",
+              "target": {
+                "name": "y",
+                "offset": 0
+              },
+              "pointeeType": "int"
+            },
+            "pp": {
+              "kind": "pointer",
+              "target": {
+                "name": "p",
+                "offset": 0
+              },
+              "pointeeType": "int*"
+            }
+          },
+          "heap": {},
+          "changes": [
+            {
+              "kind": "read",
+              "name": "pp"
+            },
+            {
+              "kind": "read",
+              "name": "p"
+            },
+            {
+              "kind": "write",
+              "name": "y",
+              "through": "pp"
+            }
+          ],
+          "stdout": "",
+          "diagnostic": null
+        },
+        {
+          "step": 7,
+          "event": "statement",
+          "line": 7,
+          "column": 1,
+          "environment": {
+            "x": {
+              "kind": "int",
+              "value": 2
+            },
+            "y": {
+              "kind": "int",
+              "value": 8
+            },
+            "p": {
+              "kind": "pointer",
+              "target": {
+                "name": "y",
+                "offset": 0
+              },
+              "pointeeType": "int"
+            },
+            "pp": {
+              "kind": "pointer",
+              "target": {
+                "name": "p",
+                "offset": 0
+              },
+              "pointeeType": "int*"
+            },
+            "links": {
+              "kind": "ref",
+              "id": "o1"
+            }
+          },
+          "heap": {
+            "o1": {
+              "kind": "array",
+              "items": [
+                {
+                  "kind": "pointer",
+                  "target": {
+                    "name": "x",
+                    "offset": 0
+                  },
+                  "pointeeType": "int"
+                },
+                {
+                  "kind": "pointer",
+                  "target": {
+                    "name": "y",
+                    "offset": 0
+                  },
+                  "pointeeType": "int"
+                },
+                {
+                  "kind": "pointer",
+                  "target": null,
+                  "pointeeType": "int"
+                }
+              ],
+              "storage": "stack",
+              "elementType": "int*"
+            }
+          },
+          "changes": [
+            {
+              "kind": "allocate",
+              "objectId": "o1"
+            },
+            {
+              "kind": "write",
+              "name": "links"
+            },
+            {
+              "kind": "address",
+              "name": "x"
+            },
+            {
+              "kind": "write",
+              "objectId": "o1",
+              "index": 0
+            },
+            {
+              "kind": "address",
+              "name": "y"
+            },
+            {
+              "kind": "write",
+              "objectId": "o1",
+              "index": 1
+            },
+            {
+              "kind": "write",
+              "objectId": "o1",
+              "index": 2
+            }
+          ],
+          "stdout": "",
+          "diagnostic": null
+        },
+        {
+          "step": 8,
+          "event": "statement",
+          "line": 8,
+          "column": 1,
+          "environment": {
+            "x": {
+              "kind": "int",
+              "value": 9
+            },
+            "y": {
+              "kind": "int",
+              "value": 8
+            },
+            "p": {
+              "kind": "pointer",
+              "target": {
+                "name": "y",
+                "offset": 0
+              },
+              "pointeeType": "int"
+            },
+            "pp": {
+              "kind": "pointer",
+              "target": {
+                "name": "p",
+                "offset": 0
+              },
+              "pointeeType": "int*"
+            },
+            "links": {
+              "kind": "ref",
+              "id": "o1"
+            }
+          },
+          "heap": {
+            "o1": {
+              "kind": "array",
+              "items": [
+                {
+                  "kind": "pointer",
+                  "target": {
+                    "name": "x",
+                    "offset": 0
+                  },
+                  "pointeeType": "int"
+                },
+                {
+                  "kind": "pointer",
+                  "target": {
+                    "name": "y",
+                    "offset": 0
+                  },
+                  "pointeeType": "int"
+                },
+                {
+                  "kind": "pointer",
+                  "target": null,
+                  "pointeeType": "int"
+                }
+              ],
+              "storage": "stack",
+              "elementType": "int*"
+            }
+          },
+          "changes": [
+            {
+              "kind": "address",
+              "name": "links"
+            },
+            {
+              "kind": "read",
+              "objectId": "o1",
+              "index": 0
+            },
+            {
+              "kind": "write",
+              "name": "x"
+            }
+          ],
+          "stdout": "",
+          "diagnostic": null
+        },
+        {
+          "step": 9,
+          "event": "complete",
+          "line": null,
+          "column": null,
+          "environment": {
+            "x": {
+              "kind": "int",
+              "value": 9
+            },
+            "y": {
+              "kind": "int",
+              "value": 8
+            },
+            "p": {
+              "kind": "pointer",
+              "target": {
+                "name": "y",
+                "offset": 0
+              },
+              "pointeeType": "int"
+            },
+            "pp": {
+              "kind": "pointer",
+              "target": {
+                "name": "p",
+                "offset": 0
+              },
+              "pointeeType": "int*"
+            },
+            "links": {
+              "kind": "ref",
+              "id": "o1"
+            }
+          },
+          "heap": {
+            "o1": {
+              "kind": "array",
+              "items": [
+                {
+                  "kind": "pointer",
+                  "target": {
+                    "name": "x",
+                    "offset": 0
+                  },
+                  "pointeeType": "int"
+                },
+                {
+                  "kind": "pointer",
+                  "target": {
+                    "name": "y",
+                    "offset": 0
+                  },
+                  "pointeeType": "int"
+                },
+                {
+                  "kind": "pointer",
+                  "target": null,
+                  "pointeeType": "int"
+                }
+              ],
+              "storage": "stack",
+              "elementType": "int*"
+            }
+          },
+          "changes": [],
+          "stdout": "",
+          "diagnostic": null
+        }
+      ],
+      "diagnostic": null,
+      "language": "c"
+    }
+  },
+  "c_one_past": {
+    "source": "int a[2] = {1, 2};\nint *end = a + 2;\nint *p = end - 1;\nint x = *p;",
+    "language": "c",
+    "trace": {
+      "schemaVersion": 2,
+      "status": "completed",
+      "snapshots": [
+        {
+          "step": 0,
+          "event": "initial",
+          "line": null,
+          "column": null,
+          "environment": {},
+          "heap": {},
+          "changes": [],
+          "stdout": "",
+          "diagnostic": null
+        },
+        {
+          "step": 1,
+          "event": "statement",
+          "line": 1,
+          "column": 1,
+          "environment": {
+            "a": {
+              "kind": "ref",
+              "id": "o1"
+            }
+          },
+          "heap": {
+            "o1": {
+              "kind": "array",
+              "items": [
+                {
+                  "kind": "int",
+                  "value": 1
+                },
+                {
+                  "kind": "int",
+                  "value": 2
+                }
+              ],
+              "storage": "stack",
+              "elementType": "int"
+            }
+          },
+          "changes": [
+            {
+              "kind": "allocate",
+              "objectId": "o1"
+            },
+            {
+              "kind": "write",
+              "name": "a"
+            },
+            {
+              "kind": "write",
+              "objectId": "o1",
+              "index": 0
+            },
+            {
+              "kind": "write",
+              "objectId": "o1",
+              "index": 1
+            }
+          ],
+          "stdout": "",
+          "diagnostic": null
+        },
+        {
+          "step": 2,
+          "event": "statement",
+          "line": 2,
+          "column": 1,
+          "environment": {
+            "a": {
+              "kind": "ref",
+              "id": "o1"
+            },
+            "end": {
+              "kind": "pointer",
+              "target": {
+                "objectId": "o1",
+                "index": 2
+              },
+              "pointeeType": "int"
+            }
+          },
+          "heap": {
+            "o1": {
+              "kind": "array",
+              "items": [
+                {
+                  "kind": "int",
+                  "value": 1
+                },
+                {
+                  "kind": "int",
+                  "value": 2
+                }
+              ],
+              "storage": "stack",
+              "elementType": "int"
+            }
+          },
+          "changes": [
+            {
+              "kind": "address",
+              "name": "a"
+            },
+            {
+              "kind": "write",
+              "name": "end"
+            }
+          ],
+          "stdout": "",
+          "diagnostic": null
+        },
+        {
+          "step": 3,
+          "event": "statement",
+          "line": 3,
+          "column": 1,
+          "environment": {
+            "a": {
+              "kind": "ref",
+              "id": "o1"
+            },
+            "end": {
+              "kind": "pointer",
+              "target": {
+                "objectId": "o1",
+                "index": 2
+              },
+              "pointeeType": "int"
+            },
+            "p": {
+              "kind": "pointer",
+              "target": {
+                "objectId": "o1",
+                "index": 1
+              },
+              "pointeeType": "int"
+            }
+          },
+          "heap": {
+            "o1": {
+              "kind": "array",
+              "items": [
+                {
+                  "kind": "int",
+                  "value": 1
+                },
+                {
+                  "kind": "int",
+                  "value": 2
+                }
+              ],
+              "storage": "stack",
+              "elementType": "int"
+            }
+          },
+          "changes": [
+            {
+              "kind": "read",
+              "name": "end"
+            },
+            {
+              "kind": "write",
+              "name": "p"
+            }
+          ],
+          "stdout": "",
+          "diagnostic": null
+        },
+        {
+          "step": 4,
+          "event": "statement",
+          "line": 4,
+          "column": 1,
+          "environment": {
+            "a": {
+              "kind": "ref",
+              "id": "o1"
+            },
+            "end": {
+              "kind": "pointer",
+              "target": {
+                "objectId": "o1",
+                "index": 2
+              },
+              "pointeeType": "int"
+            },
+            "p": {
+              "kind": "pointer",
+              "target": {
+                "objectId": "o1",
+                "index": 1
+              },
+              "pointeeType": "int"
+            },
+            "x": {
+              "kind": "int",
+              "value": 2
+            }
+          },
+          "heap": {
+            "o1": {
+              "kind": "array",
+              "items": [
+                {
+                  "kind": "int",
+                  "value": 1
+                },
+                {
+                  "kind": "int",
+                  "value": 2
+                }
+              ],
+              "storage": "stack",
+              "elementType": "int"
+            }
+          },
+          "changes": [
+            {
+              "kind": "read",
+              "name": "p"
+            },
+            {
+              "kind": "read",
+              "objectId": "o1",
+              "index": 1
+            },
+            {
+              "kind": "write",
+              "name": "x"
+            }
+          ],
+          "stdout": "",
+          "diagnostic": null
+        },
+        {
+          "step": 5,
+          "event": "complete",
+          "line": null,
+          "column": null,
+          "environment": {
+            "a": {
+              "kind": "ref",
+              "id": "o1"
+            },
+            "end": {
+              "kind": "pointer",
+              "target": {
+                "objectId": "o1",
+                "index": 2
+              },
+              "pointeeType": "int"
+            },
+            "p": {
+              "kind": "pointer",
+              "target": {
+                "objectId": "o1",
+                "index": 1
+              },
+              "pointeeType": "int"
+            },
+            "x": {
+              "kind": "int",
+              "value": 2
+            }
+          },
+          "heap": {
+            "o1": {
+              "kind": "array",
+              "items": [
+                {
+                  "kind": "int",
+                  "value": 1
+                },
+                {
+                  "kind": "int",
+                  "value": 2
+                }
+              ],
+              "storage": "stack",
+              "elementType": "int"
+            }
+          },
+          "changes": [],
+          "stdout": "",
+          "diagnostic": null
+        }
+      ],
+      "diagnostic": null,
+      "language": "c"
+    }
+  },
+  "c_null_error": {
+    "source": "int x = 4;\nint *p = NULL;\n*p = 9;",
+    "language": "c",
+    "trace": {
+      "schemaVersion": 2,
+      "status": "error",
+      "snapshots": [
+        {
+          "step": 0,
+          "event": "initial",
+          "line": null,
+          "column": null,
+          "environment": {},
+          "heap": {},
+          "changes": [],
+          "stdout": "",
+          "diagnostic": null
+        },
+        {
+          "step": 1,
+          "event": "statement",
+          "line": 1,
+          "column": 1,
+          "environment": {
+            "x": {
+              "kind": "int",
+              "value": 4
+            }
+          },
+          "heap": {},
+          "changes": [
+            {
+              "kind": "write",
+              "name": "x"
+            }
+          ],
+          "stdout": "",
+          "diagnostic": null
+        },
+        {
+          "step": 2,
+          "event": "statement",
+          "line": 2,
+          "column": 1,
+          "environment": {
+            "x": {
+              "kind": "int",
+              "value": 4
+            },
+            "p": {
+              "kind": "pointer",
+              "target": null,
+              "pointeeType": "int"
+            }
+          },
+          "heap": {},
+          "changes": [
+            {
+              "kind": "write",
+              "name": "p"
+            }
+          ],
+          "stdout": "",
+          "diagnostic": null
+        },
+        {
+          "step": 3,
+          "event": "error",
+          "line": 3,
+          "column": 1,
+          "environment": {
+            "x": {
+              "kind": "int",
+              "value": 4
+            },
+            "p": {
+              "kind": "pointer",
+              "target": null,
+              "pointeeType": "int"
+            }
+          },
+          "heap": {},
+          "changes": [],
+          "stdout": "",
+          "diagnostic": {
+            "code": "NULL_POINTER",
+            "message": "This pointer is NULL, so it points to no object.",
+            "hint": "Assign a valid address before dereferencing or indexing this pointer.",
+            "line": 3,
+            "column": 1
+          }
+        }
+      ],
+      "diagnostic": {
+        "code": "NULL_POINTER",
+        "message": "This pointer is NULL, so it points to no object.",
+        "hint": "Assign a valid address before dereferencing or indexing this pointer.",
+        "line": 3,
+        "column": 1
+      },
+      "language": "c"
+    }
+  },
+  "c_uninitialized": {
+    "source": "int x;\nint *p = &x;\n*p = 5;",
+    "language": "c",
+    "trace": {
+      "schemaVersion": 2,
+      "status": "completed",
+      "snapshots": [
+        {
+          "step": 0,
+          "event": "initial",
+          "line": null,
+          "column": null,
+          "environment": {},
+          "heap": {},
+          "changes": [],
+          "stdout": "",
+          "diagnostic": null
+        },
+        {
+          "step": 1,
+          "event": "statement",
+          "line": 1,
+          "column": 1,
+          "environment": {
+            "x": {
+              "kind": "uninitialized"
+            }
+          },
+          "heap": {},
+          "changes": [
+            {
+              "kind": "write",
+              "name": "x"
+            }
+          ],
+          "stdout": "",
+          "diagnostic": null
+        },
+        {
+          "step": 2,
+          "event": "statement",
+          "line": 2,
+          "column": 1,
+          "environment": {
+            "x": {
+              "kind": "uninitialized"
+            },
+            "p": {
+              "kind": "pointer",
+              "target": {
+                "name": "x",
+                "offset": 0
+              },
+              "pointeeType": "int"
+            }
+          },
+          "heap": {},
+          "changes": [
+            {
+              "kind": "address",
+              "name": "x"
+            },
+            {
+              "kind": "write",
+              "name": "p"
+            }
+          ],
+          "stdout": "",
+          "diagnostic": null
+        },
+        {
+          "step": 3,
+          "event": "statement",
+          "line": 3,
+          "column": 1,
+          "environment": {
+            "x": {
+              "kind": "int",
+              "value": 5
+            },
+            "p": {
+              "kind": "pointer",
+              "target": {
+                "name": "x",
+                "offset": 0
+              },
+              "pointeeType": "int"
+            }
+          },
+          "heap": {},
+          "changes": [
+            {
+              "kind": "read",
+              "name": "p"
+            },
+            {
+              "kind": "write",
+              "name": "x",
+              "through": "p"
+            }
+          ],
+          "stdout": "",
+          "diagnostic": null
+        },
+        {
+          "step": 4,
+          "event": "complete",
+          "line": null,
+          "column": null,
+          "environment": {
+            "x": {
+              "kind": "int",
+              "value": 5
+            },
+            "p": {
+              "kind": "pointer",
+              "target": {
+                "name": "x",
+                "offset": 0
+              },
+              "pointeeType": "int"
+            }
+          },
+          "heap": {},
+          "changes": [],
+          "stdout": "",
+          "diagnostic": null
+        }
+      ],
+      "diagnostic": null,
+      "language": "c"
     }
   }
 }
