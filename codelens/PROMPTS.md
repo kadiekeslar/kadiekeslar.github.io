@@ -312,3 +312,22 @@ This project includes ChatGPT assistance with AST/function explanations, increme
 - One frontend test initially assumed alias names would have a particular JSON order; fixed it to assert both names regardless of ordering. Flask now preserves insertion order for stable replay. No learner-code defect was found or patched in this turn.
 - New CI workflow runs after push; its actual result is reported separately from local checks. See the repository Actions tab and REVIEW.md.
 - Commit: `feat: connect CodeLens React visualizations to verified engine` (see Git history).
+
+
+## Prompt 010 on December 1 2026
+
+User asked to start the existing frontend/backend locally and provide a link before adding features. Started loopback Flask/Vite and checked the actual connection. App URL: http://127.0.0.1:5173/. No public deployment was created.
+
+## Prompt 011 on December 1 2026
+
+User requested an educational frontend redesign: review confusing visuals, large stable shapes, cleaner arrows, meaningful emphasis/animation, trace-derived plain English, optional technical IDs, definitions, guided learning and Playground, extensible concept renderers, nested/shared-array tests, documentation, a commit, and local review before new concepts.
+
+Assistant reviewed cramped/scaled cells, moving layout, exposed IDs, overlapping reference routes, and excessive debugging detail; built a whole-trace scene plan, larger cells, routed references, generic explanations, change/fade animations, and expanded tests/real API fixtures. A guided UI was in progress but not committed before the next direction change. The final UI follows Prompt 012, not the superseded two-mode request.
+
+## Prompt 012 on December 1 2026
+
+User redirected the frontend to an extremely minimal code editor left/large visualization right. Remove modes, lesson/example/structure selectors, cards and panels. Keep Run, Play/Pause, Previous/Next step, Restart and timeline, plus a short current-step explanation. Generate visuals automatically from actual execution, using clear memory if structure cannot be identified accurately. Add separate Python/C/C++/SML engines behind a common trace, automatic language detection with clarification only on ambiguity, determine small safe starting subsets, preserve Python/tests, update docs and commit regularly, and let the user test locally before expanding. Long-term goals include pointers/structs/stack/heap, objects/vectors/references, recursion/pattern matching/trees, and parallel/sequential computation. Public deployment requires limits and isolation; do not run arbitrary submitted code directly.
+
+Assistant removed the uncommitted guided/mode UI and existing dropdown; preserved and improved the useful scene planning/renderers, added the minimal single workspace and visible timeline. Added a language registry with unchanged Python delegation and separate C/C++/SML entry points sharing a hand-written bounded scalar parser/IR. Initial support is int declarations/reassignment or SML val/shadowing, decimal integers, reads, + - *, parentheses and language-specific unary syntax. New-language arrays/functions/parallelism remain deferred so the user can review this checkpoint first. No compiler, exec/eval, shell, or submitted executable is invoked. Cooperative limits exist; OS worker isolation remains a mandatory future public-deployment gate, not a completed feature.
+
+Automated checkpoint: 254 backend tests, 56 frontend tests, TypeScript check and production build pass. Tests are assistant-authored and include runtime values/events, rollback, snapshots, limits, parsing, ambiguity, real API fixtures for every language, nested/shared/cyclic array rendering, reference routes, and minimal UI. Existing learner Python evaluator/assignment files remain unchanged. Live browser review and any final findings are recorded in REVIEW.md. New language work and all frontend changes are assistant-authored; personal reflection remains the learner's task.

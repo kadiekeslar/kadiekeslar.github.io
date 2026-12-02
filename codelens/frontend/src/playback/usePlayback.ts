@@ -4,7 +4,7 @@ import type { ExecutionTrace } from "../types/trace";
 export function usePlayback(trace: ExecutionTrace | null) {
   const [index, setIndex] = useState(0);
   const [playing, setPlaying] = useState(false);
-  const [delay, setDelay] = useState(900);
+  const [delay, setDelay] = useState(2200);
   const last = Math.max(0, (trace?.snapshots.length ?? 1) - 1);
   useEffect(() => { setIndex(0); setPlaying(false); }, [trace]);
   useEffect(() => {

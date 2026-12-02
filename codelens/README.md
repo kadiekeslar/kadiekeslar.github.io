@@ -1,6 +1,6 @@
 # CodeLens
 
-CodeLens helps visual learners understand Python by watching variables, arrays, and memory references change. The React editor and SVG visualization now use the real Flask/AST execution engine. Everything runs locally; a public deployment has not been created yet.
+CodeLens turns code into a clear visual execution: editable code on the left, a large SVG canvas on the right, a short explanation and playback underneath. Python variables/lists and tiny C, C++, and SML integer subsets use separate backend engines and a common real execution trace. Everything runs locally; a public deployment has not been created yet.
 
 The learner implemented expression evaluation and both name/index assignments. The assistant provided infrastructure, tests, guidance, and the first frontend. See [CONTRIBUTIONS.md](docs/CONTRIBUTIONS.md) and [PROMPTS.md](PROMPTS.md) for the assistance record.
 
@@ -24,16 +24,16 @@ npm ci
 npm run dev
 ```
 
-Open http://127.0.0.1:5173/. Choose an example or edit Python, click Run code, then use Next/Previous, Play/Pause, Reset, speed, or the step slider. The initial frame is memory before execution. Select a variable or array cell to inspect its exact value and aliases. Editing invalidates the old trace; Run again to see the new program.
+Open http://127.0.0.1:5173/. Edit the code and click Run. Use Previous step, Next step, Play/Pause, Restart, or the timeline to explore real recorded states. Language detection runs automatically; a choice appears only when the syntax is ambiguous (for example, C versus C++). There are no modes, lesson selectors, example dropdowns, or visualization selectors. Select a name/cell for its full value; use zoom or Find this change for large diagrams. Editing cancels the old run and requires Run again.
 
 The Vite dev server proxies /api to Flask on port 5001. No permissive CORS configuration is needed locally. See frontend/.env.example for an optional separate API origin or different local backend port. Build-time VITE_ configuration is public, so never put secrets there.
 
 ## What works
 
-- Editable Python with line numbers and the selected statement/error line highlighted.
+- Editable code with automatic language routing, line numbers and the selected statement/error line highlighted.
 - Variables drawn as boxes, arrays as indexed cells, and stable reference arrows for aliases, nested lists, and cycles.
 - Real execution snapshots, forward/backward playback, read/write emphasis, short value transitions, and reduced-motion support.
-- Editable examples for variables, shared arrays, nested lists, and an index bug.
+- A minimal editor/canvas layout with trace-derived explanations, stable whole-run positions, large values/cells, routed reference arrows, fading unrelated objects, and optional value inspection.
 - Helpful error messages, error inspection, preserved last-valid memory, and stale-request protection.
 - Zoomable/scrollable SVG workspace; desktop editor-left/visualization-right layout and stacked narrow-screen layout.
 
@@ -45,6 +45,30 @@ Integers, booleans, strings, None, name reads/writes, integer + - * // %, unary 
 
 Calls, imports, attributes, slicing, chained/destructured/augmented assignments, floats, dictionaries, conditions, loops, functions, classes, append/len/print, and linked lists are not supported yet. Unsupported syntax is rejected before execution. The original broader scope remains in [SPEC.md](SPEC.md).
 
+## First C, C++ and SML support
+
+These are small educational subsets, not general compilers. C/C++ accept initialized int declarations, reassignment, reads, parentheses, unary signs and + - *. Snippets work directly; a single int main() wrapper with an optional final return 0 is also accepted. C comments work. C and C++ intentionally share this starting syntax, so the app asks which one you wrote.
+
+```c
+int score = 2;
+int bonus = 3;
+score = score + bonus;
+```
+
+SML accepts integer val bindings (with shadowing), reads, + - *, parentheses, ~ negation, and nested comments. Reusing a name creates a new binding; it does not mutate the old binding.
+
+```sml
+val score = 2;
+val bonus = 3;
+val score = score + bonus;
+```
+
+New-language arithmetic stops on signed 32-bit overflow and preserves the last valid snapshot. Use decimal literals without leading zeros; positive literals above 2147483647 are rejected. No division, arrays, pointers, vectors, functions, recursion, classes, I/O or libraries in these first three engines. Python keeps all its existing list functionality. See SPEC.md for exact boundaries and the expansion sequence.
+
+SML integer precision varies by implementation; CodeLens explicitly chooses a checked 32-bit teaching model ([SML Basis INTEGER](https://smlfamily.github.io/Basis/integer.html)). It does not claim to simulate a particular compiler. C++ overflow is stopped as an educational error rather than simulating a value where the language does not define one ([C++ draft, expressions](https://eel.is/c++draft/expr.pre)).
+
+API clients may send {source, language: "auto" | "python" | "c" | "cpp" | "sml"}. Omitting language preserves the old Python response. Ambiguity returns HTTP 409 with error.code AMBIGUOUS_LANGUAGE and candidate languages, without executing anything; resubmit with an explicit language. Successful explicit/auto runs include optional language metadata in the same schemaVersion 1 trace. Detection is conservative and syntax-based; unsupported features still produce honest errors.
+
 ## Test and build
 
 From codelens/backend with the virtual environment active:
@@ -53,7 +77,7 @@ From codelens/backend with the virtual environment active:
 python -m pytest -q -ra
 ```
 
-All completed learner checks now run by default: 204 backend tests pass with no skips. The legacy --run-student option is a no-op retained for old commands.
+All completed learner checks and added language checks run by default; see docs/REVIEW.md for the latest measured counts. The legacy --run-student option is a no-op retained for old commands.
 
 From codelens/frontend:
 
@@ -63,28 +87,28 @@ npm test
 npm run build
 ```
 
-The frontend has 21 tests for contract validation, API handling, playback, source edits/stale responses, SVG values/references/cycles, and diagnostics. Five fixtures generated through the actual Flask endpoint are shared by Python and React tests, so API drift fails the backend checks. Type checking and the production Vite build pass.
+Frontend coverage includes real multilingual contract fixtures, API handling/detection ambiguity, playback, edits/stale responses, explanations, stable SVG values/references/cycles, nested/shared arrays, route collisions, and diagnostics. The fixtures are generated through Flask and checked against the actual API by backend tests. Regenerate intentionally from backend with `PYTHONPATH=. python scripts/update_frontend_fixtures.py`.
 
 [The CodeLens Actions workflow](https://github.com/kadiekeslar/kadiekeslar.github.io/actions/workflows/codelens-tests.yml) runs backend checks on Python 3.11/3.14 and frontend tests/typecheck/build on Node 24. It is scoped to CodeLens paths; existing portfolio pages and workflows are preserved. See [REVIEW.md](docs/REVIEW.md) for recorded verification and [FRONTEND_READINESS.md](docs/FRONTEND_READINESS.md) for the integration review.
 
 ## Architecture
 
 ```text
-React editor -> POST /api/execute -> Flask validation -> AST interpreter
+React editor -> POST /api/execute -> language routing -> selected bounded engine
                                                         |
 React playback <- versioned JSON trace <- immutable memory snapshots
        |
 SVG variables, list cells, and reference arrows
 ```
 
-backend/engine/expressions.py and statements.py contain the learner's interpreter rules. values.py owns tagged scalars and the list heap; snapshots.py detaches history; parser.py rejects unsupported syntax. The engine has no Flask or SVG dependency. The HTTP boundary is backend/api/routes.py.
+backend/engine/expressions.py and statements.py contain the learner's interpreter rules. values.py owns tagged scalars and the list heap; snapshots.py detaches history; parser.py rejects unsupported syntax. The engine has no Flask or SVG dependency. The HTTP boundary is backend/api/routes.py. engine/languages contains separate Python, C, C++, and SML entry points. The three new engines share a small bounded tokenizer/parser/scalar executor; they do not transpile or compile submitted source.
 
-Frontend src/api/client.ts validates responses, playback/usePlayback.ts selects saved states, components/CodeEditor.tsx manages source/highlighting, and visualization/ contains layout/rendering. Types are in src/types/trace.ts. Source-code examples contain no animation instructions. Read [TRACE_SCHEMA.md](docs/TRACE_SCHEMA.md) for the wire contract.
+Frontend src/api/client.ts validates responses, playback/usePlayback.ts selects saved states, components/CodeEditor.tsx manages source/highlighting, and visualization/ contains layout/rendering. Types are in src/types/trace.ts. Layout is planned once from the entire trace, renderers are selected by proven heap kind, and narratives use actual events/values. No source contains animation instructions. Read [TRACE_SCHEMA.md](docs/TRACE_SCHEMA.md) for the wire contract.
 
 ## Limits and deployment
 
-Limits include 8 KiB source, 32 KiB request body, 2,000 AST nodes, depth 50, 10,000 evaluator ticks, a cooperative two-second deadline, 200 heap objects, 200 list items, 1,000-character strings, 500 snapshots, and approximately 2 MiB of snapshot data. Integers are limited to 53 bits so JavaScript preserves their exact value. Submitted source is never run through exec or eval. Loops are currently rejected entirely.
+Limits include 8 KiB source, 32 KiB request body, 2,000 AST nodes, depth 50, 10,000 evaluator ticks, a cooperative two-second deadline, 200 heap objects, 200 list items, 1,000-character strings, 500 snapshots, and approximately 2 MiB of snapshot data. Python integers are limited to 53 bits so JavaScript preserves their exact value. The additional scalar engines deliberately use checked signed 32-bit integers. Submitted source is never run through exec or eval. Loops are currently rejected entirely.
 
 This is a local integration build. Before exposing the API publicly, implement the isolated worker, external timeout, bounded concurrency, and hosting checks in the spec. GitHub Pages can serve a frontend build but cannot run Flask. A production backend host, static serving/API routing, explicit CORS if origins differ, and public smoke tests are still required. No live deployed URL exists yet.
 
-Remaining original-release work includes linked lists and other deferred language features, learner-authored tests/reflection, production execution isolation, and deployment. The engine walkthrough and completed assignment guides remain available under docs/ as learning records.
+Remaining work includes richer language subsets, linked lists, stacks/trees/graphs and eventually parallel traces, learner-authored tests/reflection, production execution isolation, and deployment. The engine walkthrough and completed assignment guides remain available under docs/ as learning records.

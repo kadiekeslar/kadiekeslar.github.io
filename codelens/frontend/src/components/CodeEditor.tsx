@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState, type KeyboardEvent } from "react";
 
-interface Props { source: string; onChange: (source: string) => void; line: number | null; error: boolean }
+interface Props { source: string; onChange: (source: string) => void; line: number | null; error: boolean; readOnly?: boolean }
 
-export function CodeEditor({ source, onChange, line, error }: Props) {
+export function CodeEditor({ source, onChange, line, error, readOnly = false }: Props) {
   const textarea = useRef<HTMLTextAreaElement>(null);
   const [scroll, setScroll] = useState(0);
   const lines = source.split("\n");
@@ -16,7 +16,7 @@ export function CodeEditor({ source, onChange, line, error }: Props) {
     }
   }, [line]);
   const indent = (event: KeyboardEvent<HTMLTextAreaElement>) => {
-    if (event.key !== "Tab") return;
+    if (event.key !== "Tab" || readOnly) return;
     event.preventDefault();
     const element = event.currentTarget;
     const start = element.selectionStart;
@@ -29,7 +29,7 @@ export function CodeEditor({ source, onChange, line, error }: Props) {
     </div></div>
     <div className="editor-input">
       {line !== null && <div className="line-highlight" data-testid="line-highlight" data-line={line} style={{ top: 20 + (line - 1) * 28 - scroll }} />}
-      <textarea ref={textarea} aria-label="Python code" spellCheck={false} autoCapitalize="off" autoCorrect="off"
+      <textarea ref={textarea} aria-label="Code" readOnly={readOnly} spellCheck={false} autoCapitalize="off" autoCorrect="off"
         value={source} onChange={e => onChange(e.target.value)} onKeyDown={indent}
         onScroll={e => setScroll(e.currentTarget.scrollTop)} wrap="off" />
     </div>

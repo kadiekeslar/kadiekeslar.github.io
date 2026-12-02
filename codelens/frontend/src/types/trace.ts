@@ -31,6 +31,7 @@ export interface Snapshot {
 }
 
 export interface ExecutionTrace {
+  language?: string;
   schemaVersion: 1;
   status: "completed" | "error" | "limit";
   snapshots: Snapshot[];

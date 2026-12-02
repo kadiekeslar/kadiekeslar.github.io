@@ -84,3 +84,12 @@ Assistance received from ChatGPT in this project includes step-by-step AST expla
 The assistant then implemented the React editor, SVG variables/list/reference view, playback, API validation, shared fixtures, and frontend tests following the user's explicit instruction to start the interface. Also updated Flask health metadata/insertion-order serialization and added the dedicated CodeLens CI workflow. These are assistant-authored contributions, distinct from the learner's interpreter rules. Backend tests now total 204; frontend tests total 21.
 
 The learner still needs to write or meaningfully modify tests and add their own demo/reflection explanation of aliasing, RHS-before-target order, AST source positions, write events, and immutable snapshots. Record any additional ChatGPT guidance actually used. The assistant has not authored that personal reflection.
+
+
+## Minimal workspace and additional language checkpoint
+
+The user redirected the in-progress educational redesign to a single minimal editor/canvas. The assistant implemented stable scene planning, larger cells, routed/animated references, changed/read emphasis, fading, trace-derived explanations, the minimal layout/controls, automatic language clarification, and tests. The earlier uncommitted guided UI was removed at the user's request.
+
+The assistant also authored engine/languages (registry, separate entry points, bounded scalar parser/executor), additional-language tests and real API fixtures, documentation, and review. These are assistant contributions. The existing learner-authored Python expressions.py and statements.py are unchanged. Reusing shared runtime/recorder infrastructure is recorded rather than claiming the new language engines are independently written compilers.
+
+SML shadowing, integer precision, language-specific unary syntax, lexical operator boundaries, validation before execution, rollback and immutable trace state were reviewed/tested with assistant help. No personal reflection or learner-authored tests are claimed by this change.

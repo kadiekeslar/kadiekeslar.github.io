@@ -1,3 +1,39 @@
+# Current checkpoint review: minimal workspace and language adapters
+
+December 1, 2026. This section supersedes earlier UI/status statements; historical reviews follow below.
+
+## Reviewed scope
+
+The earlier small/debug-style view made values hard to scan, exposed object IDs, routed shared references ambiguously, and did not explain changes. The subsequent guided design still devoted too much space to lessons, cards, options and text. Per the user's latest direction, the final UI is one editable code pane and a large canvas, a short actual-step explanation, simple transport/timeline, and on-demand canvas/value aids.
+
+Language registry separates dispatch from HTTP/rendering. Python delegates to the unchanged learner interpreter. C, C++, and SML have separate entry points and a shared bounded hand-written scalar parser/executor. Initial support is intentionally small: scalar integer declarations/bindings, reads, + - *, unary signs/~, reassignment or SML shadowing. No compilation/transpilation, submitted subprocess, exec/eval, libraries, I/O, loops or calls. Runtime errors restore the last committed state. Unsupported syntax is rejected before any statement commits. Full language compatibility is not claimed.
+
+## Automated checkpoint
+
+- Backend: 254 tests passed, no skips, including all original Python checks plus every new engine's expressions/events/locations/errors, detached snapshots, rollback and limits.
+- Frontend: 56 tests passed; TypeScript and production build passed. Real Flask fixtures now cover all four languages as well as nested/shared/cyclic Python lists and rewiring.
+- Geometric tests verify that regression scenes' routes avoid other objects/cells and don't share active collinear segments. Whole-trace planning keeps slots/canvas stable through allocations and backward replay.
+- UI checks cover removal of selectors/modes, editable source, run, play/pause, timeline/backward restoration, ambiguity clarification, friendly error location and stale response cancellation.
+- No changes to learner expressions.py/statements.py or portfolio files. Existing CodeLens GitHub Actions configuration is retained.
+
+## Findings and limits
+
+- Fixed during review: C/C++ `++`/`--` must not be reinterpreted as two separate plus/minus tokens; SML combined symbolic operators must not be silently split. Added lexical regression tests.
+- Fixed detection false positives for Python variables named val/int. Strings/comments are excluded from distinctive syntax hints; oversized/invalid-Unicode sources are rejected before detection.
+- SML narration describes shadowing as a new immutable binding. Raw name snapshots expose the latest binding only; closures/scoped identities need a richer trace before functions are enabled.
+- New languages use a deliberate checked signed 32-bit teaching model. They do not simulate a particular native ABI or SML compiler. Division and collection/reference semantics are deferred rather than borrowed from Python.
+- Stable routes can still cross at individual points in dense graphs; light clearance strokes distinguish those crossings. No claim that arbitrary graphs are planar. Large scenes can require canvas scrolling/zoom/focus.
+- Detection uses conservative syntax hints, not a general classifier. Ambiguous syntax is clarified before execution. Unsupported distinctive syntax routes to its engine and returns an honest unsupported error.
+- Future tree/node/graph/frame/lane layouts must use verified engine metadata; current lists remain cell-based memory views. No structure is guessed from variable names.
+- Cooperative limits are not OS isolation. No public deployment in this checkpoint. Isolated workers, hard deadlines, memory/CPU/process/network/filesystem limits and bounded concurrency must pass before public deployment.
+- No novice usability study or exhaustive accessibility/animation timing audit has been performed. User feedback on the local UI is the next gate before richer features.
+
+## Live browser verification
+
+In progress at the automated checkpoint commit; observed results will be appended after actual Vite -> Flask checks. Frontend and backend are intended to remain running at http://127.0.0.1:5173/ for the user's local review.
+
+---
+
 # CodeLens backend scaffold review
 
 Current status: expression diagnostic findings resolved in learner commit `86591ae`; name assignment passed in learner commit `1426307`; array-index assignment passed in learner commit 500a517; the first variables/arrays React interface is connected locally. Historical results below describe earlier checkpoints.

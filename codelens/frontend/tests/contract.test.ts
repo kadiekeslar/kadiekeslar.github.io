@@ -5,10 +5,14 @@ import { executeCode } from "../src/api/client";
 
 afterEach(() => vi.unstubAllGlobals());
 
-describe("real Python/Flask trace contract", () => {
+describe("real multilingual Flask trace contract", () => {
   for (const [name, fixture] of Object.entries(fixtures)) {
     it(`accepts ${name}`, () => expect(isExecutionTrace(fixture.trace)).toBe(true));
   }
+  it("rejects an unknown or malformed language", () => {
+    expect(isExecutionTrace({ ...fixtures.variables.trace, language: 1 })).toBe(false);
+    expect(isExecutionTrace({ ...fixtures.variables.trace, language: "rust" })).toBe(false);
+  });
   it("rejects a dangling reference", () => {
     const trace = structuredClone(fixtures.arrays.trace);
     delete trace.snapshots[1].heap.o1;
@@ -35,7 +39,7 @@ describe("API client", () => {
     const controller = new AbortController();
     expect(await executeCode("edited code", "", controller.signal)).toEqual(fixtures.arrays.trace);
     expect(fetchMock).toHaveBeenCalledWith("/api/execute", expect.objectContaining({
-      method: "POST", body: JSON.stringify({ source: "edited code" }), signal: controller.signal,
+      method: "POST", body: JSON.stringify({ source: "edited code", language: "auto" }), signal: controller.signal,
     }));
   });
   it("preserves program errors returned with HTTP 200", async () => {

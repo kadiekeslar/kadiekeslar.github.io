@@ -9,7 +9,7 @@ path = Path(__file__).resolve().parents[2] / "frontend/tests/fixtures/executions
 fixtures = json.loads(path.read_text())
 client = create_app({"TESTING": True}).test_client()
 for fixture in fixtures.values():
-    response = client.post("/api/execute", json={"source": fixture["source"]})
+    response = client.post("/api/execute", json={"source": fixture["source"], **({"language": fixture["language"]} if "language" in fixture else {})})
     assert response.status_code == 200
     fixture["trace"] = response.json
 path.write_text(json.dumps(fixtures, indent=2) + "\n")

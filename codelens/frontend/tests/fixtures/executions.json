@@ -650,5 +650,1966 @@
       ],
       "diagnostic": null
     }
+  },
+  "nested_sharing": {
+    "source": "row = [1, 2]\nmatrix = [row, row, [5, [6]]]\nalias = matrix\nmatrix[1][0] = 9\nmatrix[2][1][0] = 7\nother = [10]\nalias[0] = other\nrow[1] = 8",
+    "trace": {
+      "schemaVersion": 1,
+      "status": "completed",
+      "snapshots": [
+        {
+          "step": 0,
+          "event": "initial",
+          "line": null,
+          "column": null,
+          "environment": {},
+          "heap": {},
+          "changes": [],
+          "stdout": "",
+          "diagnostic": null
+        },
+        {
+          "step": 1,
+          "event": "statement",
+          "line": 1,
+          "column": 1,
+          "environment": {
+            "row": {
+              "kind": "ref",
+              "id": "o1"
+            }
+          },
+          "heap": {
+            "o1": {
+              "kind": "list",
+              "items": [
+                {
+                  "kind": "int",
+                  "value": 1
+                },
+                {
+                  "kind": "int",
+                  "value": 2
+                }
+              ]
+            }
+          },
+          "changes": [
+            {
+              "kind": "allocate",
+              "objectId": "o1"
+            },
+            {
+              "kind": "write",
+              "name": "row"
+            }
+          ],
+          "stdout": "",
+          "diagnostic": null
+        },
+        {
+          "step": 2,
+          "event": "statement",
+          "line": 2,
+          "column": 1,
+          "environment": {
+            "row": {
+              "kind": "ref",
+              "id": "o1"
+            },
+            "matrix": {
+              "kind": "ref",
+              "id": "o4"
+            }
+          },
+          "heap": {
+            "o1": {
+              "kind": "list",
+              "items": [
+                {
+                  "kind": "int",
+                  "value": 1
+                },
+                {
+                  "kind": "int",
+                  "value": 2
+                }
+              ]
+            },
+            "o2": {
+              "kind": "list",
+              "items": [
+                {
+                  "kind": "int",
+                  "value": 6
+                }
+              ]
+            },
+            "o3": {
+              "kind": "list",
+              "items": [
+                {
+                  "kind": "int",
+                  "value": 5
+                },
+                {
+                  "kind": "ref",
+                  "id": "o2"
+                }
+              ]
+            },
+            "o4": {
+              "kind": "list",
+              "items": [
+                {
+                  "kind": "ref",
+                  "id": "o1"
+                },
+                {
+                  "kind": "ref",
+                  "id": "o1"
+                },
+                {
+                  "kind": "ref",
+                  "id": "o3"
+                }
+              ]
+            }
+          },
+          "changes": [
+            {
+              "kind": "read",
+              "name": "row"
+            },
+            {
+              "kind": "read",
+              "name": "row"
+            },
+            {
+              "kind": "allocate",
+              "objectId": "o2"
+            },
+            {
+              "kind": "allocate",
+              "objectId": "o3"
+            },
+            {
+              "kind": "allocate",
+              "objectId": "o4"
+            },
+            {
+              "kind": "write",
+              "name": "matrix"
+            }
+          ],
+          "stdout": "",
+          "diagnostic": null
+        },
+        {
+          "step": 3,
+          "event": "statement",
+          "line": 3,
+          "column": 1,
+          "environment": {
+            "row": {
+              "kind": "ref",
+              "id": "o1"
+            },
+            "matrix": {
+              "kind": "ref",
+              "id": "o4"
+            },
+            "alias": {
+              "kind": "ref",
+              "id": "o4"
+            }
+          },
+          "heap": {
+            "o1": {
+              "kind": "list",
+              "items": [
+                {
+                  "kind": "int",
+                  "value": 1
+                },
+                {
+                  "kind": "int",
+                  "value": 2
+                }
+              ]
+            },
+            "o2": {
+              "kind": "list",
+              "items": [
+                {
+                  "kind": "int",
+                  "value": 6
+                }
+              ]
+            },
+            "o3": {
+              "kind": "list",
+              "items": [
+                {
+                  "kind": "int",
+                  "value": 5
+                },
+                {
+                  "kind": "ref",
+                  "id": "o2"
+                }
+              ]
+            },
+            "o4": {
+              "kind": "list",
+              "items": [
+                {
+                  "kind": "ref",
+                  "id": "o1"
+                },
+                {
+                  "kind": "ref",
+                  "id": "o1"
+                },
+                {
+                  "kind": "ref",
+                  "id": "o3"
+                }
+              ]
+            }
+          },
+          "changes": [
+            {
+              "kind": "read",
+              "name": "matrix"
+            },
+            {
+              "kind": "write",
+              "name": "alias"
+            }
+          ],
+          "stdout": "",
+          "diagnostic": null
+        },
+        {
+          "step": 4,
+          "event": "statement",
+          "line": 4,
+          "column": 1,
+          "environment": {
+            "row": {
+              "kind": "ref",
+              "id": "o1"
+            },
+            "matrix": {
+              "kind": "ref",
+              "id": "o4"
+            },
+            "alias": {
+              "kind": "ref",
+              "id": "o4"
+            }
+          },
+          "heap": {
+            "o1": {
+              "kind": "list",
+              "items": [
+                {
+                  "kind": "int",
+                  "value": 9
+                },
+                {
+                  "kind": "int",
+                  "value": 2
+                }
+              ]
+            },
+            "o2": {
+              "kind": "list",
+              "items": [
+                {
+                  "kind": "int",
+                  "value": 6
+                }
+              ]
+            },
+            "o3": {
+              "kind": "list",
+              "items": [
+                {
+                  "kind": "int",
+                  "value": 5
+                },
+                {
+                  "kind": "ref",
+                  "id": "o2"
+                }
+              ]
+            },
+            "o4": {
+              "kind": "list",
+              "items": [
+                {
+                  "kind": "ref",
+                  "id": "o1"
+                },
+                {
+                  "kind": "ref",
+                  "id": "o1"
+                },
+                {
+                  "kind": "ref",
+                  "id": "o3"
+                }
+              ]
+            }
+          },
+          "changes": [
+            {
+              "kind": "read",
+              "name": "matrix"
+            },
+            {
+              "kind": "read",
+              "objectId": "o4",
+              "index": 1
+            },
+            {
+              "kind": "write",
+              "objectId": "o1",
+              "index": 0
+            }
+          ],
+          "stdout": "",
+          "diagnostic": null
+        },
+        {
+          "step": 5,
+          "event": "statement",
+          "line": 5,
+          "column": 1,
+          "environment": {
+            "row": {
+              "kind": "ref",
+              "id": "o1"
+            },
+            "matrix": {
+              "kind": "ref",
+              "id": "o4"
+            },
+            "alias": {
+              "kind": "ref",
+              "id": "o4"
+            }
+          },
+          "heap": {
+            "o1": {
+              "kind": "list",
+              "items": [
+                {
+                  "kind": "int",
+                  "value": 9
+                },
+                {
+                  "kind": "int",
+                  "value": 2
+                }
+              ]
+            },
+            "o2": {
+              "kind": "list",
+              "items": [
+                {
+                  "kind": "int",
+                  "value": 7
+                }
+              ]
+            },
+            "o3": {
+              "kind": "list",
+              "items": [
+                {
+                  "kind": "int",
+                  "value": 5
+                },
+                {
+                  "kind": "ref",
+                  "id": "o2"
+                }
+              ]
+            },
+            "o4": {
+              "kind": "list",
+              "items": [
+                {
+                  "kind": "ref",
+                  "id": "o1"
+                },
+                {
+                  "kind": "ref",
+                  "id": "o1"
+                },
+                {
+                  "kind": "ref",
+                  "id": "o3"
+                }
+              ]
+            }
+          },
+          "changes": [
+            {
+              "kind": "read",
+              "name": "matrix"
+            },
+            {
+              "kind": "read",
+              "objectId": "o4",
+              "index": 2
+            },
+            {
+              "kind": "read",
+              "objectId": "o3",
+              "index": 1
+            },
+            {
+              "kind": "write",
+              "objectId": "o2",
+              "index": 0
+            }
+          ],
+          "stdout": "",
+          "diagnostic": null
+        },
+        {
+          "step": 6,
+          "event": "statement",
+          "line": 6,
+          "column": 1,
+          "environment": {
+            "row": {
+              "kind": "ref",
+              "id": "o1"
+            },
+            "matrix": {
+              "kind": "ref",
+              "id": "o4"
+            },
+            "alias": {
+              "kind": "ref",
+              "id": "o4"
+            },
+            "other": {
+              "kind": "ref",
+              "id": "o5"
+            }
+          },
+          "heap": {
+            "o1": {
+              "kind": "list",
+              "items": [
+                {
+                  "kind": "int",
+                  "value": 9
+                },
+                {
+                  "kind": "int",
+                  "value": 2
+                }
+              ]
+            },
+            "o2": {
+              "kind": "list",
+              "items": [
+                {
+                  "kind": "int",
+                  "value": 7
+                }
+              ]
+            },
+            "o3": {
+              "kind": "list",
+              "items": [
+                {
+                  "kind": "int",
+                  "value": 5
+                },
+                {
+                  "kind": "ref",
+                  "id": "o2"
+                }
+              ]
+            },
+            "o4": {
+              "kind": "list",
+              "items": [
+                {
+                  "kind": "ref",
+                  "id": "o1"
+                },
+                {
+                  "kind": "ref",
+                  "id": "o1"
+                },
+                {
+                  "kind": "ref",
+                  "id": "o3"
+                }
+              ]
+            },
+            "o5": {
+              "kind": "list",
+              "items": [
+                {
+                  "kind": "int",
+                  "value": 10
+                }
+              ]
+            }
+          },
+          "changes": [
+            {
+              "kind": "allocate",
+              "objectId": "o5"
+            },
+            {
+              "kind": "write",
+              "name": "other"
+            }
+          ],
+          "stdout": "",
+          "diagnostic": null
+        },
+        {
+          "step": 7,
+          "event": "statement",
+          "line": 7,
+          "column": 1,
+          "environment": {
+            "row": {
+              "kind": "ref",
+              "id": "o1"
+            },
+            "matrix": {
+              "kind": "ref",
+              "id": "o4"
+            },
+            "alias": {
+              "kind": "ref",
+              "id": "o4"
+            },
+            "other": {
+              "kind": "ref",
+              "id": "o5"
+            }
+          },
+          "heap": {
+            "o1": {
+              "kind": "list",
+              "items": [
+                {
+                  "kind": "int",
+                  "value": 9
+                },
+                {
+                  "kind": "int",
+                  "value": 2
+                }
+              ]
+            },
+            "o2": {
+              "kind": "list",
+              "items": [
+                {
+                  "kind": "int",
+                  "value": 7
+                }
+              ]
+            },
+            "o3": {
+              "kind": "list",
+              "items": [
+                {
+                  "kind": "int",
+                  "value": 5
+                },
+                {
+                  "kind": "ref",
+                  "id": "o2"
+                }
+              ]
+            },
+            "o4": {
+              "kind": "list",
+              "items": [
+                {
+                  "kind": "ref",
+                  "id": "o5"
+                },
+                {
+                  "kind": "ref",
+                  "id": "o1"
+                },
+                {
+                  "kind": "ref",
+                  "id": "o3"
+                }
+              ]
+            },
+            "o5": {
+              "kind": "list",
+              "items": [
+                {
+                  "kind": "int",
+                  "value": 10
+                }
+              ]
+            }
+          },
+          "changes": [
+            {
+              "kind": "read",
+              "name": "other"
+            },
+            {
+              "kind": "read",
+              "name": "alias"
+            },
+            {
+              "kind": "write",
+              "objectId": "o4",
+              "index": 0
+            }
+          ],
+          "stdout": "",
+          "diagnostic": null
+        },
+        {
+          "step": 8,
+          "event": "statement",
+          "line": 8,
+          "column": 1,
+          "environment": {
+            "row": {
+              "kind": "ref",
+              "id": "o1"
+            },
+            "matrix": {
+              "kind": "ref",
+              "id": "o4"
+            },
+            "alias": {
+              "kind": "ref",
+              "id": "o4"
+            },
+            "other": {
+              "kind": "ref",
+              "id": "o5"
+            }
+          },
+          "heap": {
+            "o1": {
+              "kind": "list",
+              "items": [
+                {
+                  "kind": "int",
+                  "value": 9
+                },
+                {
+                  "kind": "int",
+                  "value": 8
+                }
+              ]
+            },
+            "o2": {
+              "kind": "list",
+              "items": [
+                {
+                  "kind": "int",
+                  "value": 7
+                }
+              ]
+            },
+            "o3": {
+              "kind": "list",
+              "items": [
+                {
+                  "kind": "int",
+                  "value": 5
+                },
+                {
+                  "kind": "ref",
+                  "id": "o2"
+                }
+              ]
+            },
+            "o4": {
+              "kind": "list",
+              "items": [
+                {
+                  "kind": "ref",
+                  "id": "o5"
+                },
+                {
+                  "kind": "ref",
+                  "id": "o1"
+                },
+                {
+                  "kind": "ref",
+                  "id": "o3"
+                }
+              ]
+            },
+            "o5": {
+              "kind": "list",
+              "items": [
+                {
+                  "kind": "int",
+                  "value": 10
+                }
+              ]
+            }
+          },
+          "changes": [
+            {
+              "kind": "read",
+              "name": "row"
+            },
+            {
+              "kind": "write",
+              "objectId": "o1",
+              "index": 1
+            }
+          ],
+          "stdout": "",
+          "diagnostic": null
+        },
+        {
+          "step": 9,
+          "event": "complete",
+          "line": null,
+          "column": null,
+          "environment": {
+            "row": {
+              "kind": "ref",
+              "id": "o1"
+            },
+            "matrix": {
+              "kind": "ref",
+              "id": "o4"
+            },
+            "alias": {
+              "kind": "ref",
+              "id": "o4"
+            },
+            "other": {
+              "kind": "ref",
+              "id": "o5"
+            }
+          },
+          "heap": {
+            "o1": {
+              "kind": "list",
+              "items": [
+                {
+                  "kind": "int",
+                  "value": 9
+                },
+                {
+                  "kind": "int",
+                  "value": 8
+                }
+              ]
+            },
+            "o2": {
+              "kind": "list",
+              "items": [
+                {
+                  "kind": "int",
+                  "value": 7
+                }
+              ]
+            },
+            "o3": {
+              "kind": "list",
+              "items": [
+                {
+                  "kind": "int",
+                  "value": 5
+                },
+                {
+                  "kind": "ref",
+                  "id": "o2"
+                }
+              ]
+            },
+            "o4": {
+              "kind": "list",
+              "items": [
+                {
+                  "kind": "ref",
+                  "id": "o5"
+                },
+                {
+                  "kind": "ref",
+                  "id": "o1"
+                },
+                {
+                  "kind": "ref",
+                  "id": "o3"
+                }
+              ]
+            },
+            "o5": {
+              "kind": "list",
+              "items": [
+                {
+                  "kind": "int",
+                  "value": 10
+                }
+              ]
+            }
+          },
+          "changes": [],
+          "stdout": "",
+          "diagnostic": null
+        }
+      ],
+      "diagnostic": null
+    }
+  },
+  "rewiring": {
+    "source": "a = [1]\nb = [2]\nselected = a\nselected = b\nunrelated = 99",
+    "trace": {
+      "schemaVersion": 1,
+      "status": "completed",
+      "snapshots": [
+        {
+          "step": 0,
+          "event": "initial",
+          "line": null,
+          "column": null,
+          "environment": {},
+          "heap": {},
+          "changes": [],
+          "stdout": "",
+          "diagnostic": null
+        },
+        {
+          "step": 1,
+          "event": "statement",
+          "line": 1,
+          "column": 1,
+          "environment": {
+            "a": {
+              "kind": "ref",
+              "id": "o1"
+            }
+          },
+          "heap": {
+            "o1": {
+              "kind": "list",
+              "items": [
+                {
+                  "kind": "int",
+                  "value": 1
+                }
+              ]
+            }
+          },
+          "changes": [
+            {
+              "kind": "allocate",
+              "objectId": "o1"
+            },
+            {
+              "kind": "write",
+              "name": "a"
+            }
+          ],
+          "stdout": "",
+          "diagnostic": null
+        },
+        {
+          "step": 2,
+          "event": "statement",
+          "line": 2,
+          "column": 1,
+          "environment": {
+            "a": {
+              "kind": "ref",
+              "id": "o1"
+            },
+            "b": {
+              "kind": "ref",
+              "id": "o2"
+            }
+          },
+          "heap": {
+            "o1": {
+              "kind": "list",
+              "items": [
+                {
+                  "kind": "int",
+                  "value": 1
+                }
+              ]
+            },
+            "o2": {
+              "kind": "list",
+              "items": [
+                {
+                  "kind": "int",
+                  "value": 2
+                }
+              ]
+            }
+          },
+          "changes": [
+            {
+              "kind": "allocate",
+              "objectId": "o2"
+            },
+            {
+              "kind": "write",
+              "name": "b"
+            }
+          ],
+          "stdout": "",
+          "diagnostic": null
+        },
+        {
+          "step": 3,
+          "event": "statement",
+          "line": 3,
+          "column": 1,
+          "environment": {
+            "a": {
+              "kind": "ref",
+              "id": "o1"
+            },
+            "b": {
+              "kind": "ref",
+              "id": "o2"
+            },
+            "selected": {
+              "kind": "ref",
+              "id": "o1"
+            }
+          },
+          "heap": {
+            "o1": {
+              "kind": "list",
+              "items": [
+                {
+                  "kind": "int",
+                  "value": 1
+                }
+              ]
+            },
+            "o2": {
+              "kind": "list",
+              "items": [
+                {
+                  "kind": "int",
+                  "value": 2
+                }
+              ]
+            }
+          },
+          "changes": [
+            {
+              "kind": "read",
+              "name": "a"
+            },
+            {
+              "kind": "write",
+              "name": "selected"
+            }
+          ],
+          "stdout": "",
+          "diagnostic": null
+        },
+        {
+          "step": 4,
+          "event": "statement",
+          "line": 4,
+          "column": 1,
+          "environment": {
+            "a": {
+              "kind": "ref",
+              "id": "o1"
+            },
+            "b": {
+              "kind": "ref",
+              "id": "o2"
+            },
+            "selected": {
+              "kind": "ref",
+              "id": "o2"
+            }
+          },
+          "heap": {
+            "o1": {
+              "kind": "list",
+              "items": [
+                {
+                  "kind": "int",
+                  "value": 1
+                }
+              ]
+            },
+            "o2": {
+              "kind": "list",
+              "items": [
+                {
+                  "kind": "int",
+                  "value": 2
+                }
+              ]
+            }
+          },
+          "changes": [
+            {
+              "kind": "read",
+              "name": "b"
+            },
+            {
+              "kind": "write",
+              "name": "selected"
+            }
+          ],
+          "stdout": "",
+          "diagnostic": null
+        },
+        {
+          "step": 5,
+          "event": "statement",
+          "line": 5,
+          "column": 1,
+          "environment": {
+            "a": {
+              "kind": "ref",
+              "id": "o1"
+            },
+            "b": {
+              "kind": "ref",
+              "id": "o2"
+            },
+            "selected": {
+              "kind": "ref",
+              "id": "o2"
+            },
+            "unrelated": {
+              "kind": "int",
+              "value": 99
+            }
+          },
+          "heap": {
+            "o1": {
+              "kind": "list",
+              "items": [
+                {
+                  "kind": "int",
+                  "value": 1
+                }
+              ]
+            },
+            "o2": {
+              "kind": "list",
+              "items": [
+                {
+                  "kind": "int",
+                  "value": 2
+                }
+              ]
+            }
+          },
+          "changes": [
+            {
+              "kind": "write",
+              "name": "unrelated"
+            }
+          ],
+          "stdout": "",
+          "diagnostic": null
+        },
+        {
+          "step": 6,
+          "event": "complete",
+          "line": null,
+          "column": null,
+          "environment": {
+            "a": {
+              "kind": "ref",
+              "id": "o1"
+            },
+            "b": {
+              "kind": "ref",
+              "id": "o2"
+            },
+            "selected": {
+              "kind": "ref",
+              "id": "o2"
+            },
+            "unrelated": {
+              "kind": "int",
+              "value": 99
+            }
+          },
+          "heap": {
+            "o1": {
+              "kind": "list",
+              "items": [
+                {
+                  "kind": "int",
+                  "value": 1
+                }
+              ]
+            },
+            "o2": {
+              "kind": "list",
+              "items": [
+                {
+                  "kind": "int",
+                  "value": 2
+                }
+              ]
+            }
+          },
+          "changes": [],
+          "stdout": "",
+          "diagnostic": null
+        }
+      ],
+      "diagnostic": null
+    }
+  },
+  "guided_variables": {
+    "source": "score = 2\nbonus = 3\nscore = score + bonus",
+    "trace": {
+      "schemaVersion": 1,
+      "status": "completed",
+      "snapshots": [
+        {
+          "step": 0,
+          "event": "initial",
+          "line": null,
+          "column": null,
+          "environment": {},
+          "heap": {},
+          "changes": [],
+          "stdout": "",
+          "diagnostic": null
+        },
+        {
+          "step": 1,
+          "event": "statement",
+          "line": 1,
+          "column": 1,
+          "environment": {
+            "score": {
+              "kind": "int",
+              "value": 2
+            }
+          },
+          "heap": {},
+          "changes": [
+            {
+              "kind": "write",
+              "name": "score"
+            }
+          ],
+          "stdout": "",
+          "diagnostic": null
+        },
+        {
+          "step": 2,
+          "event": "statement",
+          "line": 2,
+          "column": 1,
+          "environment": {
+            "score": {
+              "kind": "int",
+              "value": 2
+            },
+            "bonus": {
+              "kind": "int",
+              "value": 3
+            }
+          },
+          "heap": {},
+          "changes": [
+            {
+              "kind": "write",
+              "name": "bonus"
+            }
+          ],
+          "stdout": "",
+          "diagnostic": null
+        },
+        {
+          "step": 3,
+          "event": "statement",
+          "line": 3,
+          "column": 1,
+          "environment": {
+            "score": {
+              "kind": "int",
+              "value": 5
+            },
+            "bonus": {
+              "kind": "int",
+              "value": 3
+            }
+          },
+          "heap": {},
+          "changes": [
+            {
+              "kind": "read",
+              "name": "score"
+            },
+            {
+              "kind": "read",
+              "name": "bonus"
+            },
+            {
+              "kind": "write",
+              "name": "score"
+            }
+          ],
+          "stdout": "",
+          "diagnostic": null
+        },
+        {
+          "step": 4,
+          "event": "complete",
+          "line": null,
+          "column": null,
+          "environment": {
+            "score": {
+              "kind": "int",
+              "value": 5
+            },
+            "bonus": {
+              "kind": "int",
+              "value": 3
+            }
+          },
+          "heap": {},
+          "changes": [],
+          "stdout": "",
+          "diagnostic": null
+        }
+      ],
+      "diagnostic": null
+    }
+  },
+  "guided_lists": {
+    "source": "snacks = [\"apple\", \"pear\"]\nsnacks[1] = \"peach\"\nfavorite = snacks[1]",
+    "trace": {
+      "schemaVersion": 1,
+      "status": "completed",
+      "snapshots": [
+        {
+          "step": 0,
+          "event": "initial",
+          "line": null,
+          "column": null,
+          "environment": {},
+          "heap": {},
+          "changes": [],
+          "stdout": "",
+          "diagnostic": null
+        },
+        {
+          "step": 1,
+          "event": "statement",
+          "line": 1,
+          "column": 1,
+          "environment": {
+            "snacks": {
+              "kind": "ref",
+              "id": "o1"
+            }
+          },
+          "heap": {
+            "o1": {
+              "kind": "list",
+              "items": [
+                {
+                  "kind": "str",
+                  "value": "apple"
+                },
+                {
+                  "kind": "str",
+                  "value": "pear"
+                }
+              ]
+            }
+          },
+          "changes": [
+            {
+              "kind": "allocate",
+              "objectId": "o1"
+            },
+            {
+              "kind": "write",
+              "name": "snacks"
+            }
+          ],
+          "stdout": "",
+          "diagnostic": null
+        },
+        {
+          "step": 2,
+          "event": "statement",
+          "line": 2,
+          "column": 1,
+          "environment": {
+            "snacks": {
+              "kind": "ref",
+              "id": "o1"
+            }
+          },
+          "heap": {
+            "o1": {
+              "kind": "list",
+              "items": [
+                {
+                  "kind": "str",
+                  "value": "apple"
+                },
+                {
+                  "kind": "str",
+                  "value": "peach"
+                }
+              ]
+            }
+          },
+          "changes": [
+            {
+              "kind": "read",
+              "name": "snacks"
+            },
+            {
+              "kind": "write",
+              "objectId": "o1",
+              "index": 1
+            }
+          ],
+          "stdout": "",
+          "diagnostic": null
+        },
+        {
+          "step": 3,
+          "event": "statement",
+          "line": 3,
+          "column": 1,
+          "environment": {
+            "snacks": {
+              "kind": "ref",
+              "id": "o1"
+            },
+            "favorite": {
+              "kind": "str",
+              "value": "peach"
+            }
+          },
+          "heap": {
+            "o1": {
+              "kind": "list",
+              "items": [
+                {
+                  "kind": "str",
+                  "value": "apple"
+                },
+                {
+                  "kind": "str",
+                  "value": "peach"
+                }
+              ]
+            }
+          },
+          "changes": [
+            {
+              "kind": "read",
+              "name": "snacks"
+            },
+            {
+              "kind": "read",
+              "objectId": "o1",
+              "index": 1
+            },
+            {
+              "kind": "write",
+              "name": "favorite"
+            }
+          ],
+          "stdout": "",
+          "diagnostic": null
+        },
+        {
+          "step": 4,
+          "event": "complete",
+          "line": null,
+          "column": null,
+          "environment": {
+            "snacks": {
+              "kind": "ref",
+              "id": "o1"
+            },
+            "favorite": {
+              "kind": "str",
+              "value": "peach"
+            }
+          },
+          "heap": {
+            "o1": {
+              "kind": "list",
+              "items": [
+                {
+                  "kind": "str",
+                  "value": "apple"
+                },
+                {
+                  "kind": "str",
+                  "value": "peach"
+                }
+              ]
+            }
+          },
+          "changes": [],
+          "stdout": "",
+          "diagnostic": null
+        }
+      ],
+      "diagnostic": null
+    }
+  },
+  "guided_sharing": {
+    "source": "colors = [\"blue\", \"pink\"]\npalette = colors\npalette[0] = \"green\"",
+    "trace": {
+      "schemaVersion": 1,
+      "status": "completed",
+      "snapshots": [
+        {
+          "step": 0,
+          "event": "initial",
+          "line": null,
+          "column": null,
+          "environment": {},
+          "heap": {},
+          "changes": [],
+          "stdout": "",
+          "diagnostic": null
+        },
+        {
+          "step": 1,
+          "event": "statement",
+          "line": 1,
+          "column": 1,
+          "environment": {
+            "colors": {
+              "kind": "ref",
+              "id": "o1"
+            }
+          },
+          "heap": {
+            "o1": {
+              "kind": "list",
+              "items": [
+                {
+                  "kind": "str",
+                  "value": "blue"
+                },
+                {
+                  "kind": "str",
+                  "value": "pink"
+                }
+              ]
+            }
+          },
+          "changes": [
+            {
+              "kind": "allocate",
+              "objectId": "o1"
+            },
+            {
+              "kind": "write",
+              "name": "colors"
+            }
+          ],
+          "stdout": "",
+          "diagnostic": null
+        },
+        {
+          "step": 2,
+          "event": "statement",
+          "line": 2,
+          "column": 1,
+          "environment": {
+            "colors": {
+              "kind": "ref",
+              "id": "o1"
+            },
+            "palette": {
+              "kind": "ref",
+              "id": "o1"
+            }
+          },
+          "heap": {
+            "o1": {
+              "kind": "list",
+              "items": [
+                {
+                  "kind": "str",
+                  "value": "blue"
+                },
+                {
+                  "kind": "str",
+                  "value": "pink"
+                }
+              ]
+            }
+          },
+          "changes": [
+            {
+              "kind": "read",
+              "name": "colors"
+            },
+            {
+              "kind": "write",
+              "name": "palette"
+            }
+          ],
+          "stdout": "",
+          "diagnostic": null
+        },
+        {
+          "step": 3,
+          "event": "statement",
+          "line": 3,
+          "column": 1,
+          "environment": {
+            "colors": {
+              "kind": "ref",
+              "id": "o1"
+            },
+            "palette": {
+              "kind": "ref",
+              "id": "o1"
+            }
+          },
+          "heap": {
+            "o1": {
+              "kind": "list",
+              "items": [
+                {
+                  "kind": "str",
+                  "value": "green"
+                },
+                {
+                  "kind": "str",
+                  "value": "pink"
+                }
+              ]
+            }
+          },
+          "changes": [
+            {
+              "kind": "read",
+              "name": "palette"
+            },
+            {
+              "kind": "write",
+              "objectId": "o1",
+              "index": 0
+            }
+          ],
+          "stdout": "",
+          "diagnostic": null
+        },
+        {
+          "step": 4,
+          "event": "complete",
+          "line": null,
+          "column": null,
+          "environment": {
+            "colors": {
+              "kind": "ref",
+              "id": "o1"
+            },
+            "palette": {
+              "kind": "ref",
+              "id": "o1"
+            }
+          },
+          "heap": {
+            "o1": {
+              "kind": "list",
+              "items": [
+                {
+                  "kind": "str",
+                  "value": "green"
+                },
+                {
+                  "kind": "str",
+                  "value": "pink"
+                }
+              ]
+            }
+          },
+          "changes": [],
+          "stdout": "",
+          "diagnostic": null
+        }
+      ],
+      "diagnostic": null
+    }
+  },
+  "c_scalars": {
+    "source": "int score = 2;\nint bonus = 3;\nscore = score + bonus;",
+    "language": "c",
+    "trace": {
+      "schemaVersion": 1,
+      "status": "completed",
+      "snapshots": [
+        {
+          "step": 0,
+          "event": "initial",
+          "line": null,
+          "column": null,
+          "environment": {},
+          "heap": {},
+          "changes": [],
+          "stdout": "",
+          "diagnostic": null
+        },
+        {
+          "step": 1,
+          "event": "statement",
+          "line": 1,
+          "column": 1,
+          "environment": {
+            "score": {
+              "kind": "int",
+              "value": 2
+            }
+          },
+          "heap": {},
+          "changes": [
+            {
+              "kind": "write",
+              "name": "score"
+            }
+          ],
+          "stdout": "",
+          "diagnostic": null
+        },
+        {
+          "step": 2,
+          "event": "statement",
+          "line": 2,
+          "column": 1,
+          "environment": {
+            "score": {
+              "kind": "int",
+              "value": 2
+            },
+            "bonus": {
+              "kind": "int",
+              "value": 3
+            }
+          },
+          "heap": {},
+          "changes": [
+            {
+              "kind": "write",
+              "name": "bonus"
+            }
+          ],
+          "stdout": "",
+          "diagnostic": null
+        },
+        {
+          "step": 3,
+          "event": "statement",
+          "line": 3,
+          "column": 1,
+          "environment": {
+            "score": {
+              "kind": "int",
+              "value": 5
+            },
+            "bonus": {
+              "kind": "int",
+              "value": 3
+            }
+          },
+          "heap": {},
+          "changes": [
+            {
+              "kind": "read",
+              "name": "score"
+            },
+            {
+              "kind": "read",
+              "name": "bonus"
+            },
+            {
+              "kind": "write",
+              "name": "score"
+            }
+          ],
+          "stdout": "",
+          "diagnostic": null
+        },
+        {
+          "step": 4,
+          "event": "complete",
+          "line": null,
+          "column": null,
+          "environment": {
+            "score": {
+              "kind": "int",
+              "value": 5
+            },
+            "bonus": {
+              "kind": "int",
+              "value": 3
+            }
+          },
+          "heap": {},
+          "changes": [],
+          "stdout": "",
+          "diagnostic": null
+        }
+      ],
+      "diagnostic": null,
+      "language": "c"
+    }
+  },
+  "cpp_scalars": {
+    "source": "int main() {\n int x = 4;\n x = x * 2;\n return 0;\n}",
+    "language": "cpp",
+    "trace": {
+      "schemaVersion": 1,
+      "status": "completed",
+      "snapshots": [
+        {
+          "step": 0,
+          "event": "initial",
+          "line": null,
+          "column": null,
+          "environment": {},
+          "heap": {},
+          "changes": [],
+          "stdout": "",
+          "diagnostic": null
+        },
+        {
+          "step": 1,
+          "event": "statement",
+          "line": 2,
+          "column": 2,
+          "environment": {
+            "x": {
+              "kind": "int",
+              "value": 4
+            }
+          },
+          "heap": {},
+          "changes": [
+            {
+              "kind": "write",
+              "name": "x"
+            }
+          ],
+          "stdout": "",
+          "diagnostic": null
+        },
+        {
+          "step": 2,
+          "event": "statement",
+          "line": 3,
+          "column": 2,
+          "environment": {
+            "x": {
+              "kind": "int",
+              "value": 8
+            }
+          },
+          "heap": {},
+          "changes": [
+            {
+              "kind": "read",
+              "name": "x"
+            },
+            {
+              "kind": "write",
+              "name": "x"
+            }
+          ],
+          "stdout": "",
+          "diagnostic": null
+        },
+        {
+          "step": 3,
+          "event": "statement",
+          "line": 4,
+          "column": 2,
+          "environment": {
+            "x": {
+              "kind": "int",
+              "value": 8
+            }
+          },
+          "heap": {},
+          "changes": [],
+          "stdout": "",
+          "diagnostic": null
+        },
+        {
+          "step": 4,
+          "event": "complete",
+          "line": null,
+          "column": null,
+          "environment": {
+            "x": {
+              "kind": "int",
+              "value": 8
+            }
+          },
+          "heap": {},
+          "changes": [],
+          "stdout": "",
+          "diagnostic": null
+        }
+      ],
+      "diagnostic": null,
+      "language": "cpp"
+    }
+  },
+  "sml_scalars": {
+    "source": "val x = 3;\nval y = x * 2;\nval x = ~y;",
+    "language": "sml",
+    "trace": {
+      "schemaVersion": 1,
+      "status": "completed",
+      "snapshots": [
+        {
+          "step": 0,
+          "event": "initial",
+          "line": null,
+          "column": null,
+          "environment": {},
+          "heap": {},
+          "changes": [],
+          "stdout": "",
+          "diagnostic": null
+        },
+        {
+          "step": 1,
+          "event": "statement",
+          "line": 1,
+          "column": 1,
+          "environment": {
+            "x": {
+              "kind": "int",
+              "value": 3
+            }
+          },
+          "heap": {},
+          "changes": [
+            {
+              "kind": "write",
+              "name": "x"
+            }
+          ],
+          "stdout": "",
+          "diagnostic": null
+        },
+        {
+          "step": 2,
+          "event": "statement",
+          "line": 2,
+          "column": 1,
+          "environment": {
+            "x": {
+              "kind": "int",
+              "value": 3
+            },
+            "y": {
+              "kind": "int",
+              "value": 6
+            }
+          },
+          "heap": {},
+          "changes": [
+            {
+              "kind": "read",
+              "name": "x"
+            },
+            {
+              "kind": "write",
+              "name": "y"
+            }
+          ],
+          "stdout": "",
+          "diagnostic": null
+        },
+        {
+          "step": 3,
+          "event": "statement",
+          "line": 3,
+          "column": 1,
+          "environment": {
+            "x": {
+              "kind": "int",
+              "value": -6
+            },
+            "y": {
+              "kind": "int",
+              "value": 6
+            }
+          },
+          "heap": {},
+          "changes": [
+            {
+              "kind": "read",
+              "name": "y"
+            },
+            {
+              "kind": "write",
+              "name": "x"
+            }
+          ],
+          "stdout": "",
+          "diagnostic": null
+        },
+        {
+          "step": 4,
+          "event": "complete",
+          "line": null,
+          "column": null,
+          "environment": {
+            "x": {
+              "kind": "int",
+              "value": -6
+            },
+            "y": {
+              "kind": "int",
+              "value": 6
+            }
+          },
+          "heap": {},
+          "changes": [],
+          "stdout": "",
+          "diagnostic": null
+        }
+      ],
+      "diagnostic": null,
+      "language": "sml"
+    }
   }
 }
