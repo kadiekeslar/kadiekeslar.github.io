@@ -356,3 +356,8 @@ Reviewed against the C committee draft for the relevant semantics and documented
 Committed the C arrays/pointers increment as f7f7fce; CodeLens Actions passed. The live app verified exact-cell alias arrows, pointer movement, indirect writes, scalar target reassignment, multiple indirection, NULL/uninitialized/one-past diagnostics with preserved storage, backward replay, native timeline control, Python nested/shared-list regression, and desktop/narrow layouts. No source-specific animations or new UI selectors were added. Saved a desktop proof screenshot and left Flask/Vite and the C example running locally for the user.
 
 Final automated counts: 310 backend and 75 frontend tests, plus type checking and production build. Final review/documentation updates are a separate follow-up commit. The broader requested C struct/control-flow/allocation/list work, C++ pointer/reference/class/vector/allocation/tree work, and SML collection/function/recursion/pattern/let/higher-order work remain next increments. They are not claimed as supported by this first memory checkpoint. The learner's Python engine implementation and portfolio remain unchanged.
+
+
+## ChatGPT continuation — structural visualization
+
+User requested automatic tree/graph visualization and asked ChatGPT to continue directly after running out of Codex credit. ChatGPT added structure.ts, StructureView.tsx, automatic snapshot-based routing and focused tests. Existing learner interpreter files were not changed. Tree/chain classification is a shape-based presentation hint; cyclic or shared structures use a general graph. Native language execution, public deployment and browser verification remain pending. Tests added but not independently executed in this chat.
