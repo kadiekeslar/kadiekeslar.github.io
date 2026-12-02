@@ -129,3 +129,7 @@ Limits include 8 KiB source, 32 KiB request body, 2,000 AST nodes, depth 50, 10,
 This is a local integration build. Before exposing the API publicly, implement the isolated worker, external timeout, bounded concurrency, and hosting checks in the spec. GitHub Pages can serve a frontend build but cannot run Flask. A production backend host, static serving/API routing, explicit CORS if origins differ, and public smoke tests are still required. No live deployed URL exists yet.
 
 Remaining work includes richer language subsets, linked lists, stacks/trees/graphs and eventually parallel traces, learner-authored tests/reflection, production execution isolation, and deployment. The engine walkthrough and completed assignment guides remain available under docs/ as learning records.
+
+## Automatic structural visualization (new)
+
+Reference-bearing Python lists automatically use a tree-shaped, linked-reference, or general object graph layout, depending on their current topology. Aliases appear as node labels. Ordinary scalar arrays and exact C pointer targets retain the existing memory view. Tree and chain labels describe the observed shape, not a guaranteed semantic data type. Current graph layouts can still have crossing edges; layouts update as topology changes. The five new focused tests are not included in the earlier reported test counts; this increment has not been independently run in a browser or locally tested.
