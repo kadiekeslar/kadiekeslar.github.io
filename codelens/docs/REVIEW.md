@@ -218,3 +218,7 @@ Fixed two integration findings: a test depended on arbitrary JSON alias order, a
 The dedicated CodeLens GitHub Actions workflow runs backend jobs on Python 3.11/3.14 and frontend checks on Node 24. Local verification used Python 3.14.7 and Node 24.20.0. Remote results are available in the repository Actions workflow after push; local passing checks do not by themselves establish CI success.
 
 Remaining limits: this is a local integration build. No public API worker isolation, deployment, or deployed smoke test exists yet. Linked lists/Node, calls, loops, append/len/print and further renderer kinds remain outside the current subset. The learner still needs personal tests and reflection. CSS animation smoothness/reduced-motion were implemented and inspected structurally; no quantitative frame timing or exhaustive accessibility audit was performed.
+
+## ChatGPT continuation: structural visualization
+
+Added snapshot-based structural classification and SVG rendering, automatic routing, and five focused topology tests. Existing interpreter and memory-renderer files are preserved. Tests and browser smoke checks were not run in this chat. General graphs use a simple grid, and large/dense graphs may still require routing improvements. Broader syntax support and public deployment remain pending.
