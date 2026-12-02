@@ -54,7 +54,7 @@ export default function App() {
         {requestError && <p className="request-error" role="alert">{requestError}</p>}
       </section>
       <section className="stage-panel" aria-label="Visualization workspace">
-        <Visualization snapshot={snapshot} previous={playback.previous} scene={scene} />
+        <Visualization snapshot={snapshot} previous={playback.previous} scene={scene} language={trace?.language} />
         <div className={`step-caption ${story.error ? "step-error" : ""}`} aria-live="polite"><span className="step-line">{snapshot?.line ? `Line ${snapshot.line}` : trace ? snapshot?.event === "complete" ? "Finished" : "Ready" : ""}</span><p>{trace ? story.body : "Write code, run it, and step through what changes."}{story.error && <span className="error-hint">{snapshot?.diagnostic?.hint}</span>}</p>{trace?.diagnostic && snapshot?.event !== "error" && <button className="error-link" onClick={() => playback.goTo(playback.last)}>See error{trace.diagnostic.line ? ` on line ${trace.diagnostic.line}` : ""}</button>}</div>
         <ExecutionControls playback={playback} available={trace !== null} />
       </section>
