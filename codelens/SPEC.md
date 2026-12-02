@@ -59,7 +59,7 @@ Engine output must remain independent of SVG, colors, layout, timing, and Flask.
 - Route orthogonal arrows through reserved corridors and row gaps, avoiding other boxes/cells and shared segments in regression cases. Dense graphs may still have point crossings, distinguished with a light clearance stroke.
 - The short step explanation uses actual committed events, values and diagnostics, not recognition of a bundled program. Errors retain the last valid state and highlight the failed line.
 - Scrolling/zoom and Find this change help with large scenes without changing object positions. Show complete selected values only when requested.
-- Never infer a tree or linked list merely from suggestive variable names or list contents. Current lists stay cell-based memory views. Future specialized renderers require verified structure/type/relationship metadata from an engine. When that evidence is absent, use generic memory rather than guessing.
+- For reference-bearing Python lists, analyze actual snapshot edges and incoming degrees. Uniform scalar-plus-nullable-reference records may be presented as tree-shaped or linked references when acyclic and single-parent; these are layout hints, not semantic type claims. Shared/cyclic or mixed reference structures use an object graph. Ordinary scalar lists and precise C pointer targets retain the memory renderer. Recompute structural positions when topology changes.
 
 ## Expansion sequence after local feedback
 
@@ -101,3 +101,7 @@ Uninitialized storage is tagged and visible; taking its address is permitted, re
 Array binding arrows end at container boundaries. Pointer arrows end at exact cells or scalar/pointer variable cards; one-past positions are marked separately. Dedicated lanes and cell entry/exit gaps keep routes clear, and aliases enter distinct ports. Actual address events are distinguished from reading values. A write can identify the named pointer it was performed through, enabling precise plain-English explanations without parsing example source in React.
 
 Current grammar omits structs, loops, allocation, multi-dimensional/variable-length arrays, casts, general constant-expression null conversion and multiple declarators. Before block scopes, functions or freeing/reuse are added, introduce explicit scoped binding/allocation lifetime identities rather than reusing these single-scope variable names as addresses. Native ABI/layout/padding and pointer byte arithmetic are not simulated.
+
+## Structural visualization continuation
+
+The first automatic structural renderer is implemented on main. It uses current snapshot relationships rather than source names. Dense graph routing, persistent animated positions, matrix recognition, native runtimes and secure deployment remain future work. Focused tests were added; local execution and browser verification have not yet been performed for this increment.
