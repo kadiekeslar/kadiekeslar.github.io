@@ -2,6 +2,8 @@ import { useEffect, useId, useRef, useState } from "react";
 import type { Snapshot } from "../types/trace";
 import { valueText } from "../learning/valueText";
 import { activeConnections, focusFor, type Connection, type Scene } from "./layout";
+import { structureFor } from "./structure";
+import { StructureView } from "./StructureView";
 import { Variables } from "./renderers/Variables";
 import { objectRenderers } from "./renderers";
 import type { Selection } from "./renderers/types";
@@ -22,6 +24,7 @@ export function Visualization({ snapshot, previous = null, scene, technical = fa
     if (!exists) setSelection(null);
   }, [snapshot, selection]);
   if (!snapshot) return <div className="stage-empty"><span className="empty-symbol" aria-hidden="true">[ ]</span><p>Your code, made visible.</p></div>;
+  const structure = structureFor(snapshot);
   const focus = focusFor(snapshot);
   if (selection) {
     if ("name" in selection) {
@@ -41,6 +44,7 @@ export function Visualization({ snapshot, previous = null, scene, technical = fa
   const targetObjectId = write && "objectId" in write ? write.objectId : writeValue?.kind === "ref" ? writeValue.id : null;
   const changeTarget = targetObjectId ? scene.objects.find(o => o.id === targetObjectId) : write && "name" in write ? scene.variables.find(v => v.name === write.name) : null;
   const findChange = () => {
+    if (structure) { if (targetObjectId) setSelection({ objectId: targetObjectId }); return; }
     if (!changeTarget || !canvas.current || !svg.current) return;
     const scale = svg.current.getBoundingClientRect().width / scene.width;
     canvas.current.scrollTo({ top: Math.max(0, changeTarget.y * scale - 28), left: Math.max(0, changeTarget.x * scale - 50), behavior: window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
@@ -69,7 +73,7 @@ export function Visualization({ snapshot, previous = null, scene, technical = fa
       <button aria-label="Reset zoom" onClick={() => setZoom(1)}>{Math.round(zoom * 100)}%</button>
       <button aria-label="Zoom in" disabled={zoom >= 1.8} onClick={() => setZoom(z => Math.min(1.8, z + .2))}>+</button></div></div>
     <div ref={canvas} className={`canvas-scroll ${snapshot.event === "error" ? "canvas-error" : ""}`}>
-      <svg ref={svg} role="group" aria-label="Execution memory visualization" viewBox={`0 0 ${scene.width} ${scene.height}`} style={{ width: `${100 * zoom}%`, minWidth: `${Math.min(scene.width * .78, 680) * zoom}px`, height: "auto" }}>
+      {structure ? <StructureView structure={structure} snapshot={snapshot} previous={previous} zoom={zoom} onSelect={id => setSelection({objectId:id})} /> : <svg ref={svg} role="group" aria-label="Execution memory visualization" viewBox={`0 0 ${scene.width} ${scene.height}`} style={{ width: `${100 * zoom}%`, minWidth: `${Math.min(scene.width * .78, 680) * zoom}px`, height: "auto" }}>
         <title>Values after {snapshot.event === "initial" ? "no instructions" : `step ${snapshot.step}`}</title>
         <defs><marker id={marker} markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M0 0 L9 4.5 L0 9Z" fill="#8270cd" /></marker><marker id={`${marker}-pointer`} markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" viewBox="0 0 9 9" refX="8" refY="4.5" orient="auto"><path d="M0 0 L9 4.5 L0 9Z" fill="#8270cd" /></marker></defs>
         <Variables snapshot={snapshot} previous={previous} scene={scene} technical={technical} focus={focus.active ? focus.names : null} onSelect={setSelection} />
@@ -82,7 +86,7 @@ export function Visualization({ snapshot, previous = null, scene, technical = fa
         {removed.map(edge => arrow(edge, true))}
         {connections.map(edge => arrow(edge))}
         {!Object.keys(snapshot.environment).length && !Object.keys(snapshot.heap).length && <g className="scene-start"><text x={scene.width / 2} y="136" textAnchor="middle">A clean slate.</text><text className="scene-start-hint" x={scene.width / 2} y="172" textAnchor="middle">Use Next to see the first value appear.</text></g>}
-      </svg>
+      </svg>}
     </div>
     <div className={`inspector ${selectedValue ? "has-selection" : ""}`} aria-live="polite">{selectedValue ? <><strong>{selectedLabel}</strong><output>{valueText(selectedValue, scene.labels)}</output>{selectedValue.kind === "pointer" && <span>{selectedValue.target ? "A simulated address. Follow its arrow to the target; dereferencing reads or writes that storage." : "No target. Dereferencing NULL is an error."}</span>}{selectedValue.kind === "uninitialized" && <span>No value has been assigned to this storage yet.</span>}{aliases.length > 0 && <span>Shared by: {aliases.join(", ")}</span>}<button onClick={() => setSelection(null)}>Clear selection</button></> : null}</div>
   </div>;
