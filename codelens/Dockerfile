@@ -13,4 +13,4 @@ COPY --from=frontend /build/dist /app/frontend/dist
 RUN useradd --create-home codelens && chown -R codelens:codelens /app
 USER codelens
 ENV PYTHONUNBUFFERED=1
-CMD ["sh","-c","exec gunicorn --bind 0.0.0.0:${PORT:-10000} --workers 1 --threads 2 --timeout 20 production:app"]
+CMD ["sh","-c","exec gunicorn --bind 0.0.0.0:${PORT:-10000} --workers 1 --threads 2 --timeout 110 production:app"]
