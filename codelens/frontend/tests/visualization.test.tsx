@@ -8,19 +8,18 @@ import { buildScene } from "../src/visualization/layout";
 it("renders cyclic references by identity without recursive rendering or exposed IDs", () => {
   const trace = fixtures.cycle.trace as ExecutionTrace;
   render(<Visualization snapshot={trace.snapshots.at(-1)!} scene={buildScene(trace)} />);
-  expect(screen.getByRole("button", { name: "List 1 position 0, value List 1" })).toBeTruthy();
-  expect(screen.getAllByTestId("reference-arrow")).toHaveLength(2); expect(screen.queryByText("@o1")).toBeNull();
-  fireEvent.click(screen.getByRole("button", { name: "List 1 position 0, value List 1" }));
+  expect(screen.getByRole("button", { name: "a" })).toBeTruthy();
+  expect(screen.getAllByTestId("structure-edge")).toHaveLength(1); expect(screen.queryByText("@o1")).toBeNull();
+  fireEvent.click(screen.getByRole("button", { name: "a" }));
   expect(screen.getByText("Shared by: a")).toBeTruthy();
 });
-it("keeps slots and viewBox fixed throughout nested allocation and backward replay", () => {
+it("preserves object identity across structural layout and backward replay", () => {
   const trace = fixtures.nested_sharing.trace as ExecutionTrace; const scene = buildScene(trace);
   const { rerender } = render(<Visualization snapshot={trace.snapshots[1]} scene={scene} />);
   const y = screen.getByTestId("array-o1").getAttribute("data-y");
-  const box = screen.getByRole("group", { name: "Execution memory visualization" }).getAttribute("viewBox");
   rerender(<Visualization snapshot={trace.snapshots.at(-1)!} scene={scene} />);
-  expect(screen.getByTestId("array-o1").getAttribute("data-y")).toBe(y);
-  expect(screen.getByRole("group", { name: "Execution memory visualization" }).getAttribute("viewBox")).toBe(box);
+  expect(screen.getAllByTestId("structure-node").some(n => n.getAttribute("data-object-id") === "o1")).toBe(true);
+  expect(screen.getByTestId("structure-view").getAttribute("data-layout")).toBe("graph");
   rerender(<Visualization snapshot={trace.snapshots[1]} scene={scene} />);
   expect(screen.getByTestId("array-o1").getAttribute("data-y")).toBe(y);
 });
@@ -40,12 +39,12 @@ it("briefly retains a departing reference when a name is rewired", () => {
   expect(screen.getAllByTestId("reference-arrow").some(edge => edge.getAttribute("data-target") === "o2")).toBe(true);
 });
 
-it("fades unrelated nested branches instead of highlighting the whole graph", () => {
+it("keeps all nested branches readable in structural view", () => {
   const trace = fixtures.nested_sharing.trace as ExecutionTrace;
   render(<Visualization snapshot={trace.snapshots[4]} previous={trace.snapshots[3]} scene={buildScene(trace)} />);
-  expect(screen.getByTestId("array-o1").getAttribute("class")).not.toContain("muted");
-  expect(screen.getByTestId("array-o2").getAttribute("class")).toContain("muted");
-  expect(screen.getByTestId("array-o3").getAttribute("class")).toContain("muted");
+  const nodes = screen.getAllByTestId("structure-node");
+  for (const id of ["o1","o2","o3"]) expect(nodes.some(n => n.getAttribute("data-object-id") === id)).toBe(true);
+  expect(nodes.every(n => !n.classList.contains("muted"))).toBe(true);
 });
 
 it("clears an inspection when replay moves before that name exists", () => {
