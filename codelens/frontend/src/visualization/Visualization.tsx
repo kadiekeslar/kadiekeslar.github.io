@@ -3,6 +3,7 @@ import type { Snapshot } from "../types/trace";
 import { valueText } from "../learning/valueText";
 import { activeConnections, focusFor, type Connection, type Scene } from "./layout";
 import { structureFor } from "./structure";
+import { findMatrix, MatrixView } from "./MatrixView";
 import { StructureView } from "./StructureView";
 import { Variables } from "./renderers/Variables";
 import { objectRenderers } from "./renderers";
@@ -24,6 +25,7 @@ export function Visualization({ snapshot, previous = null, scene, technical = fa
     if (!exists) setSelection(null);
   }, [snapshot, selection]);
   if (!snapshot) return <div className="stage-empty"><span className="empty-symbol" aria-hidden="true">[ ]</span><p>Your code, made visible.</p></div>;
+  const matrix = findMatrix(snapshot);
   const structure = structureFor(snapshot);
   const focus = focusFor(snapshot);
   if (selection) {
@@ -73,7 +75,7 @@ export function Visualization({ snapshot, previous = null, scene, technical = fa
       <button aria-label="Reset zoom" onClick={() => setZoom(1)}>{Math.round(zoom * 100)}%</button>
       <button aria-label="Zoom in" disabled={zoom >= 1.8} onClick={() => setZoom(z => Math.min(1.8, z + .2))}>+</button></div></div>
     <div ref={canvas} className={`canvas-scroll ${snapshot.event === "error" ? "canvas-error" : ""}`}>
-      {structure ? <StructureView structure={structure} snapshot={snapshot} previous={previous} zoom={zoom} onSelect={id => setSelection({objectId:id})} /> : <svg ref={svg} role="group" aria-label="Execution memory visualization" viewBox={`0 0 ${scene.width} ${scene.height}`} style={{ width: `${100 * zoom}%`, minWidth: `${Math.min(scene.width * .78, 680) * zoom}px`, height: "auto" }}>
+      {matrix ? <MatrixView matrix={matrix} snapshot={snapshot} previous={previous} zoom={zoom} /> : structure ? <StructureView structure={structure} snapshot={snapshot} previous={previous} zoom={zoom} onSelect={id => setSelection({objectId:id})} /> : <svg ref={svg} role="group" aria-label="Execution memory visualization" viewBox={`0 0 ${scene.width} ${scene.height}`} style={{ width: `${100 * zoom}%`, minWidth: `${Math.min(scene.width * .78, 680) * zoom}px`, height: "auto" }}>
         <title>Values after {snapshot.event === "initial" ? "no instructions" : `step ${snapshot.step}`}</title>
         <defs><marker id={marker} markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M0 0 L9 4.5 L0 9Z" fill="#8270cd" /></marker><marker id={`${marker}-pointer`} markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" viewBox="0 0 9 9" refX="8" refY="4.5" orient="auto"><path d="M0 0 L9 4.5 L0 9Z" fill="#8270cd" /></marker></defs>
         <Variables snapshot={snapshot} previous={previous} scene={scene} technical={technical} focus={focus.active ? focus.names : null} onSelect={setSelection} />
