@@ -6,12 +6,14 @@ import { explainStep } from "./learning/explainStep";
 import { usePlayback } from "./playback/usePlayback";
 import type { ExecutionTrace } from "./types/trace";
 import { buildScene } from "./visualization/layout";
+import { AiView, type AiDiagram } from "./visualization/AiView";
 import { Visualization } from "./visualization/Visualization";
 
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL ?? "";
 const initialCode = "values = [4, 8, 12]\nother = values\nother[1] = 10";
 
 export default function App() {
+  const [diagram,setDiagram] = useState<AiDiagram|null>(null);
   const [source, setSource] = useState(initialCode);
   const [trace, setTrace] = useState<ExecutionTrace | null>(null);
   const [loading, setLoading] = useState(false);
@@ -26,15 +28,32 @@ export default function App() {
   useEffect(() => () => { sequence.current++; request.current?.abort(); }, []);
   const changeSource = (text: string) => {
     sequence.current++; request.current?.abort();
-    setSource(text); setTrace(null); setLoading(false); setRequestError(null); setChoices([]); setLanguage(null);
+    setSource(text); setDiagram(null); setTrace(null); setLoading(false); setRequestError(null); setChoices([]); setLanguage(null);
   };
   const run = async (selected?: Language) => {
     request.current?.abort();
     const controller = new AbortController(); request.current = controller;
     const id = ++sequence.current;
-    setLoading(true); setRequestError(null); setTrace(null); setChoices([]);
+    setLoading(true); setRequestError(null); setDiagram(null); setTrace(null); setChoices([]);
     try {
-      const result = await executeCode(source, API_BASE_URL, controller.signal, selected ?? language ?? undefined);
+      let result: ExecutionTrace;
+      if (!selected) {
+        const response = await fetch(`${API_BASE_URL}/api/visualize`, {method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({source}),signal:controller.signal});
+        if(response.ok){
+          const data=await response.json() as AiDiagram;
+          if(!Array.isArray(data.steps)||!data.steps.length) throw new Error("Invalid visualization response.");
+          if(id!==sequence.current)return;
+          setDiagram(data);
+          const snapshots=data.steps.map((s,i)=>({step:i,event:(i===0?"initial":i===data.steps.length-1?"complete":"statement") as "initial"|"complete"|"statement",line:s.line||null,column:null,environment:{},heap:{},changes:[],stdout:"",diagnostic:null}));
+          setTrace({schemaVersion:1,status:"completed",snapshots,diagnostic:null});
+          return;
+        }
+        if(response.status!==503 && response.status!==404){
+          const body=await response.json().catch(()=>null);
+          setRequestError((body?.error?.message??"AI visualization unavailable.")+" Using the original execution engine.");
+        }
+      }
+      result = await executeCode(source, API_BASE_URL, controller.signal, selected ?? language ?? undefined);
       if (id === sequence.current) { setTrace(result); setLanguage(result.language ?? selected ?? null); }
     } catch (error) {
       if (id === sequence.current && !(error instanceof Error && error.name === "AbortError")) {
@@ -48,14 +67,14 @@ export default function App() {
     <header className="app-header"><a className="brand" href="./">codelens<span>.</span></a><span className="header-caption">See your code happen.</span></header>
     <div className="workspace">
       <section className="code-panel" aria-label="Code editor">
-        <div className="pane-heading"><h1>Code</h1><span className="language-status">{language ? language === "cpp" ? "C++" : language === "python" ? "Python" : language.toUpperCase() : "Auto-detect language"}</span><button className="primary" disabled={loading} onClick={() => run()}>{loading ? "Running…" : "Run"}</button></div>
+        <div className="pane-heading"><h1>Code</h1><span className="language-status">{diagram ? diagram.language : language ? language === "cpp" ? "C++" : language === "python" ? "Python" : language.toUpperCase() : "Auto-detect language"}</span><button className="primary" disabled={loading} onClick={() => run()}>{loading ? "Analyzing…" : "Run"}</button></div>
         <CodeEditor source={source} onChange={changeSource} line={snapshot?.line ?? null} error={snapshot?.event === "error"} />
         {choices.length > 0 && <div className="language-question" role="group" aria-label="Choose language"><p>This code fits more than one language. Which did you write?</p>{choices.map(item => <button key={item} onClick={() => run(item)}>{item === "cpp" ? "C++" : item === "python" ? "Python" : item.toUpperCase()}</button>)}</div>}
         {requestError && <p className="request-error" role="alert">{requestError}</p>}
       </section>
       <section className="stage-panel" aria-label="Visualization workspace">
-        <Visualization snapshot={snapshot} previous={playback.previous} scene={scene} language={trace?.language} />
-        <div className={`step-caption ${story.error ? "step-error" : ""}`} aria-live="polite"><span className="step-line">{snapshot?.line ? `Line ${snapshot.line}` : trace ? snapshot?.event === "complete" ? "Finished" : "Ready" : ""}</span><p>{trace ? story.body : "Write code, run it, and step through what changes."}{story.error && <span className="error-hint">{snapshot?.diagnostic?.hint}</span>}</p>{trace?.diagnostic && snapshot?.event !== "error" && <button className="error-link" onClick={() => playback.goTo(playback.last)}>See error{trace.diagnostic.line ? ` on line ${trace.diagnostic.line}` : ""}</button>}</div>
+        {diagram ? <AiView diagram={diagram} index={playback.index}/> : <Visualization snapshot={snapshot} previous={playback.previous} scene={scene} language={trace?.language} />}
+        <div className={`step-caption ${story.error ? "step-error" : ""}`} aria-live="polite"><span className="step-line">{snapshot?.line ? `Line ${snapshot.line}` : trace ? snapshot?.event === "complete" ? "Finished" : "Ready" : ""}</span><p>{diagram ? diagram.steps[playback.index]?.explanation : trace ? story.body : "Write code, run it, and step through what changes."}{story.error && <span className="error-hint">{snapshot?.diagnostic?.hint}</span>}</p>{trace?.diagnostic && snapshot?.event !== "error" && <button className="error-link" onClick={() => playback.goTo(playback.last)}>See error{trace.diagnostic.line ? ` on line ${trace.diagnostic.line}` : ""}</button>}</div>
         <ExecutionControls playback={playback} available={trace !== null} />
       </section>
     </div>
