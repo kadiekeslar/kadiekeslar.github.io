@@ -1,0 +1,17 @@
+import {useId} from "react";
+export type AiStep = {line:number;explanation:string;nodes:{id:string;label:string;detail:string;row:number;column:number;state:"normal"|"active"|"done"}[];edges:{from:string;to:string;label:string}[];values:{name:string;value:string}[]};
+export type AiDiagram = {language:string;title:string;assumptions:string;steps:AiStep[]};
+export function AiView({diagram,index}:{diagram:AiDiagram;index:number}){
+ const step=diagram.steps[index]??diagram.steps[0];
+ const marker=useId().replaceAll(":","");
+ const rows=[...new Set(step.nodes.map(n=>n.row))].sort((a,b)=>a-b);
+ const columns=[...new Set(step.nodes.map(n=>n.column))].sort((a,b)=>a-b);
+ const w= Math.max(360,columns.length*146+24), h=Math.max(160,rows.length*106+24);
+ const pos=new Map(step.nodes.map(n=>[n.id,{x:12+columns.indexOf(n.column)*146+(w-columns.length*146-24)/2,y:12+rows.indexOf(n.row)*106}]));
+ return <div className="ai-view"><div className="ai-heading"><strong>{diagram.title}</strong><small>AI simulation · not verified execution</small></div>{diagram.assumptions&&<p className="ai-assumptions">{diagram.assumptions}</p>}
+ <div className="ai-canvas"><svg viewBox={`0 0 ${w} ${h}`} style={{width:"100%",minWidth:Math.min(w,760)}} role="img" aria-label={diagram.title}>
+ <defs><marker id={marker} markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8Z" fill="#81759f"/></marker></defs>
+ {step.edges.map((e,i)=>{const a=pos.get(e.from),b=pos.get(e.to);if(!a||!b)return null;const dx=b.x-a.x,dy=b.y-a.y;const horizontal=Math.abs(dx)>Math.abs(dy);const x1=a.x+65+(horizontal?Math.sign(dx)*65:0),y1=a.y+30+(horizontal?0:Math.sign(dy)*30),x2=b.x+65-(horizontal?Math.sign(dx)*65:0),y2=b.y+30-(horizontal?0:Math.sign(dy)*30);return <g key={i}><path d={`M${x1} ${y1} L${x2} ${y2}`} stroke="#81759f" strokeWidth="1.6" fill="none" markerEnd={`url(#${marker})`}/>{e.label&&<text x={(x1+x2)/2} y={(y1+y2)/2-5} textAnchor="middle" fontSize="10" fill="#665d7c">{e.label.slice(0,22)}</text>}</g>})}
+ {step.nodes.map(n=>{const p=pos.get(n.id)!;return <g key={n.id} style={{transition:"transform .25s ease"}} transform={`translate(${p.x} ${p.y})`}><rect width="130" height="60" rx="9" fill={n.state==="active"?"#e9e1fa":n.state==="done"?"#e5f5ea":"#ffffff"} stroke={n.state==="active"?"#8768c2":n.state==="done"?"#65a982":"#cbd0da"} strokeWidth={n.state==="active"?2:1.2}/><text x="65" y={n.detail?24:35} textAnchor="middle" fontSize="13" fontWeight="600" fill="#252239">{n.label.length>19?n.label.slice(0,18)+"…":n.label}</text>{n.detail&&<text x="65" y="43" textAnchor="middle" fontSize="10" fill="#615b72">{n.detail.length>24?n.detail.slice(0,23)+"…":n.detail}</text>}<title>{n.label+" "+n.detail}</title></g>})}
+ </svg></div><div className="ai-values">{step.values.map((v,i)=><div key={i}><small>{v.name}</small><strong>{v.value}</strong></div>)}</div></div>
+}
