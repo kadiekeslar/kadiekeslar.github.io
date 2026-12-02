@@ -26,7 +26,18 @@ December 1, 2026. This section supersedes the C scalar-only status in historical
 
 ## Live review
 
-In progress at the first memory checkpoint commit. Actual Flask/Vite checks already showed p moving a[0] -> a[1], two aliases targeting the same cell, *p changing 8 -> 10, and Previous restoring 8 without moving slots. Final live checks/follow-up commit will record scalar targets, one-past/NULL/uninitialized behavior and local handoff.
+Verified in the actual local Vite -> Flask app, using edited source and real API traces:
+
+- Array/pointer program: p starts at a[0], q points to a[1], p moves to a[1], and *p changes 8 -> 10 in that single cell. Separate arrows enter different ports of the same cell. Previous restores 8 and earlier pointer targets without shifting storage slots.
+- Scalar aliases: p reassigned from x to y while alias keeps x; *p changed y 2 -> 7 and *alias changed x 1 -> 8. Returning to the previous snapshot restored x=1 while y stayed 7. Unrelated values faded instead of disappearing.
+- Pointer chain: pp -> p -> x and **pp changed x 2 -> 8. The intermediate pointer values remained intact and were shown as read, not overwritten.
+- One-past error: end = a + 2 for a two-cell array ended at a clearly marked empty position, not cell 1. *end failed on line 3; original array values 1,2 and the pointer remained visible.
+- Uninitialized/NULL: int x showed not set; &x was allowed, writing through q initialized x to 5; later *p for p=NULL failed on line 5 without changing x or creating an arrow for NULL.
+- Python regression: row/grid shared nested lists still produced an actual 1 -> 9 mutation and native timeline input restored the earlier 1. Old schema-1 traces continue to render.
+- Native timeline input selected real saved C frames. Previous/Next and source highlights worked. A browser automation shortcut did not dispatch a range update, so timeline behavior was verified with the documented native value control; no product defect was inferred from that automation limitation.
+- Desktop reviewed at 1280x900; narrow at 390x844 with document width 390. SVG scrolling remains inside the canvas. Reset temporary viewport overrides, saved a desktop screenshot, and kept the C example/tab and both local servers available at http://127.0.0.1:5173/.
+
+Feature checkpoint committed as f7f7fce; [CodeLens CI passed](https://github.com/kadiekeslar/kadiekeslar.github.io/actions/runs/46781098890). Local final checks: 310 backend, 75 frontend, typecheck/build pass. No new execution features were added during this final browser review. Follow-up documentation commit records this evidence. C structs/control flow/allocation and the requested C++/SML expansions remain the next increments rather than completed features.
 
 ---
 
