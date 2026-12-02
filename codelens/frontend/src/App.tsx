@@ -36,6 +36,21 @@ export default function App() {
     const id = ++sequence.current;
     setLoading(true); setRequestError(null); setDiagram(null); setTrace(null); setChoices([]);
     try {
+      let verified: ExecutionTrace | undefined;
+      if (!selected) {
+        try {
+          verified = await executeCode(source, API_BASE_URL, controller.signal, language ?? undefined);
+          if (id !== sequence.current) return;
+          if (verified.status === "completed") {
+            setTrace(verified);
+            setLanguage(verified.language ?? null);
+            return;
+          }
+        } catch (error) {
+          if (controller.signal.aborted || id !== sequence.current) return;
+          // Ambiguous or unsupported languages can be understood by AI instead.
+        }
+      }
       let result: ExecutionTrace;
       if (!selected) {
         const response = await fetch(`${API_BASE_URL}/api/visualize`, {method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({source}),signal:controller.signal});
@@ -53,7 +68,7 @@ export default function App() {
           setRequestError((body?.error?.message??"AI visualization unavailable.")+" Using the original execution engine.");
         }
       }
-      result = await executeCode(source, API_BASE_URL, controller.signal, selected ?? language ?? undefined);
+      result = verified ?? await executeCode(source, API_BASE_URL, controller.signal, selected ?? language ?? undefined);
       if (id === sequence.current) { setTrace(result); setLanguage(result.language ?? selected ?? null); }
     } catch (error) {
       if (id === sequence.current && !(error instanceof Error && error.name === "AbortError")) {
