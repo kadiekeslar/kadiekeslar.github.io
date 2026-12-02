@@ -4,6 +4,7 @@ from flask import Flask, jsonify
 from werkzeug.exceptions import HTTPException
 
 from api.routes import api
+from api.ai_visualize import visualize
 
 
 def create_app(test_config=None):
@@ -14,6 +15,7 @@ def create_app(test_config=None):
     if test_config:
         app.config.update(test_config)
     app.register_blueprint(api, url_prefix="/api")
+    app.add_url_rule("/api/visualize",view_func=visualize,methods=["POST"])
 
     @app.errorhandler(HTTPException)
     def http_error(error):
