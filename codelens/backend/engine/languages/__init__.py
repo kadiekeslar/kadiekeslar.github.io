@@ -2,6 +2,7 @@
 import re
 
 from . import c, cpp, python, sml
+from .python_control import execute_control
 from ..limits import Limits
 
 ENGINES = {"python": python.execute, "c": c.execute, "cpp": cpp.execute, "sml": sml.execute}
@@ -41,6 +42,8 @@ def execute(source, language=None, limits=None):
             return python.execute(source, limits)
     selected = detect_language(source) if language == "auto" else language or "python"
     result = ENGINES[selected](source, limits)
+    if not legacy and selected == "python" and (result.get("diagnostic") or {}).get("code") == "UNSUPPORTED_SYNTAX":
+        result = execute_control(source, limits)
     if not legacy:
         result["language"] = selected
     return result
