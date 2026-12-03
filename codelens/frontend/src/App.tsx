@@ -6,7 +6,7 @@ import { explainStep } from "./learning/explainStep";
 import { usePlayback } from "./playback/usePlayback";
 import type { ExecutionTrace } from "./types/trace";
 import { buildScene } from "./visualization/layout";
-import { AiView, type AiDiagram } from "./visualization/AiView";
+import { AiView, type AiDiagram, type AiCall } from "./visualization/AiView";
 import { Visualization } from "./visualization/Visualization";
 
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL ?? "";
@@ -42,6 +42,14 @@ export default function App() {
           verified = await executeCode(source, API_BASE_URL, controller.signal, language ?? undefined);
           if (id !== sequence.current) return;
           if (verified.status === "completed") {
+            const calls=(verified as ExecutionTrace & {calls?:AiCall[]}).calls;
+            if(verified.language==="sml" && calls?.length){
+              const steps:AiDiagram["steps"]=verified.snapshots.map((s,i)=>{
+                const entered=calls.find(c=>c.enter===i),returned=calls.find(c=>c.exit===i);
+                return {line:s.line??0,heading:returned?"Return "+returned.result:entered?"Evaluate "+entered.label:s.event==="complete"?"Final result":s.event==="initial"?"Before execution":"Prepare or bind a value",phase:s.event==="initial"?"setup":s.event==="complete"?"finished":"action",explanation:returned?returned.label+" returns "+returned.result+".":entered?"Evaluate "+entered.label+".":s.event==="initial"?"The program has not started yet.":s.event==="complete"?"All function calls have finished. The final bindings are shown.":"Evaluate the highlighted declaration or binding.",nodes:[],edges:[],collections:[],values:s.event==="complete"?Object.entries(s.environment).filter(([,v])=>v.kind==="int"||v.kind==="bool"||v.kind==="str").map(([name,v])=>({name,value:"value" in v?String(v.value):""})):[]};
+              });
+              setDiagram({title:"Recursive function evaluation",language:"Standard ML",assumptions:"Follow each function call and its returned value.",presentation:"recursion",calls,steps,verified:true});
+            }
             setTrace(verified);
             setLanguage(verified.language ?? null);
             return;
