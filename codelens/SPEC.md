@@ -1,7 +1,3 @@
-# CodeLens project specification
-
-Current direction, December 1, 2026: a minimal code-to-visuals workspace. This revision supersedes the earlier guided-learning/two-mode interface and the original eight-hour linked-list release plan. Current increment: the user requested richer language support, beginning with C arrays and pointers, tested before the next feature group.
-
 ## Purpose and scope
 
 Help someone with no coding experience see what their own program does. Show code on the left and the largest practical interactive SVG canvas on the right. Inputs and real execution decide the display; users do not choose concepts, structures, examples, modes, or visualization types.
