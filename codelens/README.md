@@ -72,9 +72,11 @@ The built-in execution engines can run without an API key.
 AI-generated simulations are labeled separately from actual interpreter traces and may contain inaccuracies. The GitHub Pages frontend connects to the Render backend, which may need to wake up after inactivity.
 
 
-### Here are the 4 code exmaples i used in my video
+### Four demo examples
 
+#### Python — binary tree
 
+```python
 class Node:
     def __init__(self, value):
         self.value = value
@@ -88,10 +90,11 @@ root.left.left = Node(2)
 root.left.right = Node(6)
 root.right.left = Node(10)
 root.right.right = Node(14)
+```
 
+#### C++ — vector
 
-
-
+```cpp
 #include <vector>
 
 int main() {
@@ -100,10 +103,11 @@ int main() {
     v.pop_back();
     v[1] = 99;
 }
+```
 
+#### Python — linked list
 
-
-
+```python
 class Node:
     def __init__(self, value):
         self.value = value
@@ -114,12 +118,13 @@ head.next = Node(30)
 new = Node(20)
 new.next = head.next
 head.next = new
+```
 
+#### Standard ML — recursive sum
 
-
-
-
+```sml
 fun sum [] = 0
   | sum (x::xs) = x + sum xs;
 
 val result = sum [2,3,4];
+```
