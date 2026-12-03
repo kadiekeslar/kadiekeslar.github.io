@@ -1,6 +1,6 @@
 ## Purpose and scope
 
-## I Used ChatGPT to help me create this after I planned out what I wanted for my project
+# I Used ChatGPT to help me create this after I planned out what I wanted for my project
 
 Help someone with no coding experience see what their own program does. Show code on the left and the largest practical interactive SVG canvas on the right. Inputs and real execution decide the display; users do not choose concepts, structures, examples, modes, or visualization types.
 
