@@ -870,6 +870,11 @@
       align-items:center;
     }
 
+    /* Keep the CodeLens demo readable without clipping its expanded details. */
+    .codelens-project.open .project-expand{max-height:none}
+    .codelens-project .project-placeholder{grid-template-columns:minmax(0,1fr);gap:18px}
+    .codelens-demo{display:block;width:100%;height:auto;aspect-ratio:16 / 9;background:#17171c;border:1px solid var(--line)}
+
     .project-image-placeholder{
       min-height:120px;
       border:1px dashed rgba(33,29,28,.35);
@@ -1795,8 +1800,8 @@
               </div>
             </article>
 
-            <article class="project-bar">
-              <button class="project-bar-button" type="button" aria-expanded="false">
+            <article class="project-bar codelens-project" id="codelens">
+              <button class="project-bar-button" type="button" aria-expanded="false" aria-controls="codelens-details">
                 <span class="project-number">09</span>
                 <span>
                   <h3>CodeLens</h3>
@@ -1804,23 +1809,17 @@
                 </span>
                 <span class="project-arrow">+</span>
               </button>
-              <div class="project-expand">
+              <div class="project-expand" id="codelens-details">
                 <div class="project-placeholder">
-                  <div class="project-image" style="background:#f5f3fa;">
-                    <svg viewBox="0 0 480 280" role="img" aria-label="Illustration of CodeLens showing code beside a binary tree" style="width:100%;height:100%;">
-                      <rect x="12" y="12" width="456" height="256" rx="14" fill="white" stroke="#d8d4e1"/>
-                      <text x="30" y="40" font-size="17" font-weight="bold" fill="#302942">codelens.</text>
-                      <path d="M30 55 H450 M190 55 V250" stroke="#ddd9e6"/>
-                      <g font-size="12" fill="#514567" font-family="monospace"><text x="30" y="90">root = Node(8)</text><text x="30" y="112">root.left = Node(4)</text><text x="30" y="134">root.right = Node(12)</text></g>
-                      <g stroke="#987ac5" stroke-width="2"><path d="M330 110 L260 190 M330 110 L400 190"/><circle cx="330" cy="100" r="24" fill="#eee8f8"/><circle cx="260" cy="198" r="24" fill="#eee8f8"/><circle cx="400" cy="198" r="24" fill="#e3f5ea"/></g>
-                      <g fill="#302942" font-size="16" text-anchor="middle"><text x="330" y="106">8</text><text x="260" y="204">4</text><text x="400" y="204">12</text></g>
-                    </svg>
-                  </div>
+                  <video class="codelens-demo" controls playsinline preload="none" poster="codelens-demo-poster.jpg" aria-label="CodeLens project demonstration">
+                    <source src="codelens-demo.mp4" type="video/mp4">
+                    Your browser does not support embedded video. <a href="codelens-demo.mp4">Watch the CodeLens demo</a>.
+                  </video>
                   <div class="placeholder-copy">
                     <strong>See your code happen.</strong>
-                    CodeLens helps students follow their code step by step through interactive diagrams, source highlighting, and playback controls. It combines bounded execution engines for supported Python, C, C++, and Standard ML code with labeled AI-generated simulations for more advanced examples.
+                    CodeLens helps students follow their code step by step through interactive diagrams, source highlighting, and playback controls. It combines bounded execution engines for supported Python, C, C++, and Standard ML code with labeled AI-generated simulations for more advanced examples. I implemented core expression evaluation and variable and array assignment logic, and developed the experience through AI-assisted iteration and testing.
                     <div class="project-meta"><span class="project-tag">React</span><span class="project-tag">TypeScript</span><span class="project-tag">Python / Flask</span><span class="project-tag">OpenAI API</span></div>
-                    <div class="project-links"><a class="project-link" href="codelens/" target="_blank" rel="noreferrer">Explore project</a><a class="project-link light" href="https://github.com/kadiekeslar/kadiekeslar.github.io/tree/main/codelens" target="_blank" rel="noreferrer">View code</a></div>
+                    <div class="project-links"><a class="project-link" href="codelens/" target="_blank" rel="noreferrer">Explore project</a><a class="project-link light" href="codelens-demo.mp4" target="_blank" rel="noreferrer">Watch demo</a><a class="project-link light" href="https://github.com/kadiekeslar/kadiekeslar.github.io/tree/main/codelens" target="_blank" rel="noreferrer">View code</a></div>
                   </div>
                 </div>
               </div>
@@ -2148,8 +2147,16 @@
 
         bar.classList.toggle("open", willOpen);
         button.setAttribute("aria-expanded", String(willOpen));
+        if (!willOpen) bar.querySelectorAll("video").forEach(video => video.pause());
       });
     });
+
+    // Open CodeLens directly when following its portfolio link.
+    if (window.location.hash === "#codelens") {
+      const project = document.getElementById("codelens");
+      project.classList.add("open");
+      project.querySelector(".project-bar-button").setAttribute("aria-expanded", "true");
+    }
 
     // Light / dark theme toggle. The preference is remembered on this device.
     const themeToggle = document.getElementById("themeToggle");

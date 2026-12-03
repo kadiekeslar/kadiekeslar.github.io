@@ -222,3 +222,10 @@ Remaining limits: this is a local integration build. No public API worker isolat
 ## ChatGPT continuation: structural visualization
 
 Added snapshot-based structural classification and SVG rendering, automatic routing, and five focused topology tests. Existing interpreter and memory-renderer files are preserved. Tests and browser smoke checks were not run in this chat. General graphs use a simple grid, and large/dense graphs may still require routing improvements. Broader syntax support and public deployment remain pending.
+
+
+## Portfolio video review — December 2, 2026
+
+Scope: portfolio `index.html`, original `codelens-demo.mp4`, derived `codelens-demo-poster.jpg`, and prompt/review documentation. Existing portfolio content and CodeLens application files are preserved. The CodeLens entry added concurrently on main is reused rather than duplicated.
+
+Validation: source/copied video SHA-256 hashes match; the 79.32-second H.264/AAC file fully decodes; native browser playback advances; collapsing the project pauses its video; the 390px mobile layout retains the full project details without clipping; desktop layout, project/demo/source destinations, direct project hash opening, and `git diff --check` were checked. The video has native playback/fullscreen controls, no autoplay, and no preload of the full media.

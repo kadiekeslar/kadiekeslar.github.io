@@ -311,3 +311,10 @@ The following later development prompts are reconstructed summaries from project
 - review the repository, remove only confirmed unused placeholders, preserve contribution evidence, and fix failing tests
 
 ChatGPT made the related code and documentation changes. The generated simulations are not verified execution. The final review restored runtime diagnostics and language selection, and corrected the backend readiness check.
+
+
+## Portfolio demo video — December 2, 2026
+
+User: “can you add this project to my portfolio and add the video” (`codelens-final.mp4`). Preserve the app and the demonstrated behavior.
+
+ChatGPT incorporated the original demo into the current CodeLens portfolio entry, preserving a concurrently added project entry and its GitHub Pages app link. Added a native video player, a poster extracted from the video, a direct Watch demo link, and a short contribution statement. The 79.32-second video was copied byte-for-byte without editing or transcoding. Only portfolio assets/markup and prompt/review documentation changed; no CodeLens application code changed.
