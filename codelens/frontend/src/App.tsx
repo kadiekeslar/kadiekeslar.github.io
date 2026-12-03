@@ -17,7 +17,7 @@ async function waitForBackend(signal: AbortSignal) {
   while (Date.now() < deadline) {
     try {
       const response = await fetch(API_BASE_URL + "/api/health", {signal, cache:"no-store"});
-      if (response.ok && (await response.json()).status === "ready") return;
+      if (response.ok && ["ready","ok"].includes((await response.json()).status)) return;
     } catch (error) {
       if (signal.aborted) throw error;
     }
