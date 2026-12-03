@@ -72,7 +72,7 @@ export default function App() {
         try {
           verified = await executeCode(source, API_BASE_URL, controller.signal, language ?? undefined);
           if (id !== sequence.current) return;
-          if (verified.status === "completed") {
+          if (verified.status === "completed" || (verified.diagnostic && !["UNSUPPORTED_SYNTAX","SYNTAX_ERROR"].includes(verified.diagnostic.code))) {
             const calls=(verified as ExecutionTrace & {calls?:AiCall[]}).calls;
             if(verified.language==="sml" && calls?.length){
               const steps:AiDiagram["steps"]=verified.snapshots.map((s,i)=>{
@@ -87,7 +87,8 @@ export default function App() {
           }
         } catch (error) {
           if (controller.signal.aborted || id !== sequence.current) return;
-          // Ambiguous or unsupported languages can be understood by AI instead.
+          if (error instanceof LanguageChoiceError) { setChoices(error.languages); return; }
+          // Unrecognized languages can still be understood by AI.
         }
       }
       let result: ExecutionTrace;
@@ -116,7 +117,7 @@ export default function App() {
     } catch (error) {
       if (id === sequence.current && !(error instanceof Error && error.name === "AbortError")) {
         if (error instanceof LanguageChoiceError) setChoices(error.languages);
-        else setRequestError(error instanceof TypeError ? "The execution server isn't responding. Check that Flask is running on port 5001, then try again." : error instanceof Error ? error.message : "This run couldn't be completed. Please try again.");
+        else setRequestError(error instanceof TypeError ? "The execution server isn't responding. "+(API_BASE_URL?"Try Run again shortly.":"Check that Flask is running on port 5001, then try again.") : error instanceof Error ? error.message : "This run couldn't be completed. Please try again.");
       }
     } finally { if (id === sequence.current) {setLoading(false);setWaking(false);} }
   };
