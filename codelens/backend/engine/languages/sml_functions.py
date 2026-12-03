@@ -110,7 +110,7 @@ class Parser:
 
 class Evaluator:
     def __init__(self,r,rec):
-        self.r=r; self.rec=rec; self.functions={}; self.depth=0
+        self.r=r; self.rec=rec; self.functions={}; self.depth=0; self.calls=[]; self.stack=[]
     def tag(self,v,t):
         if type(v) in (list,tuple): return self.r.allocate_list([self.tag(x,t) for x in v],t)
         return self.r.scalar(v,t)
@@ -180,8 +180,21 @@ class Evaluator:
                 if self.match(p,v,out):
                     local=dict(closure); local.update(out); self.depth+=1
                     try:
-                        self.record(n.token,local)
-                        return self.eval(body,local)
+                        call={"id":str(len(self.calls)+1),"parent":self.stack[-1] if self.stack else "",
+                              "label":f.value+" "+repr(v)[:160],"result":"","side":"child",
+                              "enter":len(self.rec.snapshots),"exit":-1}
+                        if len(self.calls)<200:
+                            self.calls.append(call)
+                        self.stack.append(call["id"])
+                        try:
+                            self.record(body.token,local)
+                            result=self.eval(body,local)
+                            call["result"]=repr(result)[:160]
+                            call["exit"]=len(self.rec.snapshots)
+                            self.record(body.token,local)
+                            return result
+                        finally:
+                            self.stack.pop()
                     finally: self.depth-=1
             raise error(n.token,"No function pattern matched.")
         if k=="bin":
@@ -216,9 +229,13 @@ def execute(source,limits=None):
     try:
         rec.record("initial")
         ds=Parser(source,r).parse()
-        Evaluator(r,rec).run(ds)
+        evaluator=Evaluator(r,rec)
+        evaluator.run(ds)
         rec.record("complete",terminal=True)
-        return rec.result("completed")
+        result=rec.result("completed")
+        if evaluator.calls and len(evaluator.calls)<200:
+            result["calls"]=evaluator.calls
+        return result
     except (EngineError,RecursionError) as e:
         if isinstance(e,RecursionError): e=limit_error("Expression depth limit reached.")
         d=e.diagnostic(source); r.changes.clear()
