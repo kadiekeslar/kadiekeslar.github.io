@@ -148,3 +148,155 @@
 > once the backend is working i want to move on to building the actual frontend and interactive visualizations
 >
 > review the spec and make sure we have everything we need to connect the frontend to the execution engine
+
+
+
+### building the frontend
+
+> now that the backend is working lets start building the frontend
+>
+> i want the code editor on the left side and the visualization on the right side
+>
+> connect the frontend to the backend so that it actually uses the execution snapshots instead of hardcoded examples
+>
+> add the ability to run the code, go forward and backward, play and pause, restart, and move through the timeline
+>
+> make sure the highlighted line of code matches what is happening in the visualization
+>
+> test that changing a variable or an array actually changes what is being shown
+
+### improving the visualizations
+
+> i want the graphics to be more intuitive for someone who is just learning how to code
+>
+> make the arrays and variables bigger and easier to read
+>
+> use arrows to show relationships between objects and highlight values when they change
+>
+> make sure the arrows arent going over other boxes or making everything look cluttered
+>
+> keep objects in the same position when moving between steps so its easier to follow what is changing
+
+### simplifying the interface
+
+> i dont want all the extra options and panels on the screen
+>
+> i want it to look clean and simple with just the code on one side and the visualization on the other
+>
+> get rid of the dropdowns and different visualization modes
+>
+> the user should be able to enter whatever code they want and the program should figure out how to visualize it
+>
+> keep the explanations short and easy for a beginner to understand
+
+### supporting more languages
+
+> now i want to expand this beyond just python
+>
+> i want it to support c, c++ and sml too
+>
+> make the program automatically detect what language the user is writing so they dont have to select it themselves
+>
+> keep the different execution engines separate but make them work with the same frontend
+>
+> make sure adding the new languages doesnt break any of the python code that already works
+
+### adding c pointers and arrays
+
+> start expanding the c execution engine to support arrays and pointers
+>
+> i want to be able to see what a pointer is pointing to and how that changes throughout the program
+>
+> when two pointers reference the same value make sure they both point to the same object in the visualization
+>
+> show what happens when a value is changed through a pointer
+>
+> make sure going backwards restores both the previous values and the previous pointer locations
+
+### testing pointer visualizations
+
+> test different examples with pointers and arrays including multiple pointers pointing to the same value and pointers pointing to other pointers
+>
+> make sure the arrows point to the actual array element and not just the entire array
+>
+> test invalid pointers and out of bounds accesses too
+>
+> make sure the visualization doesnt get confusing when there are multiple arrows
+
+### expanding data structure support
+
+> i want the project to be useful for more advanced computer science classes too and not just basic variables and arrays
+>
+> start working towards linked lists, trees, graphs and recursive functions
+>
+> the program should recognize the structure of the data and automatically choose a visualization that makes sense
+>
+> a tree should actually look like a tree and a linked list should actually look like a linked list instead of everything just being shown as arrays
+
+### reviewing the project
+
+> review everything we have implemented so far and compare it to the original spec
+>
+> check that the frontend and backend are communicating correctly and that the different languages are working
+>
+> run the tests and look for anything that might break when a user enters different code
+>
+> make sure my original work in expressions.py and statements.py is preserved
+>
+> update the review file and keep track of what has been completed and what still needs work
+
+## started using chatgpt - ran out of Codex credits
+
+### continuing development
+
+> i ran out of codex credits so i need to continue working on the project through chatgpt
+>
+> use my existing github repository and continue working on the code instead of starting over
+>
+> keep the design and functionality that i already have and dont overwrite the parts of the execution engine that i worked on myself
+
+### supporting more complicated code
+
+> i want users to be able to enter more complicated code and not be limited to a small set of supported syntax
+>
+> i want this to work for different algorithms and programming languages and be useful for actual computer science classes
+>
+> figure out how we can expand the visualizations without having to manually implement every possible programming concept
+
+### integrating the openai api
+
+> i want to use the openai api to help generate visualizations for code that the execution engine doesnt support
+>
+> the api should figure out what the code is doing and generate the appropriate steps and graphics
+>
+> make sure the api key isnt exposed in the frontend or pushed to github
+>
+> keep the existing execution engine working and distinguish actual execution from ai generated simulations
+
+### improving trees and linked lists
+
+> the visualizations need to actually look like the data structures they represent
+>
+> when i enter code for a binary tree i want it to show the root and children with connections between them
+>
+> when i enter code for a linked list i want to see the nodes connected in order and watch the pointers change as a node is inserted
+>
+> make the graphics easy to follow and get rid of unnecessary information
+
+### improving recursive visualizations
+
+> i want to be able to visualize recursive functions and divide and conquer algorithms
+>
+> show how the problem gets broken into smaller problems and how the results are returned and combined
+>
+> make sure the visualization follows the actual order that the function calls happen in
+>
+> dont show future function calls before they have actually been reached
+
+### testing more advanced examples
+
+> give some sophisticated code that isnt just leet code type of problems
+>
+> i want to see if the project can visualize code that would be useful in different areas of computer science and other subjects
+
+
