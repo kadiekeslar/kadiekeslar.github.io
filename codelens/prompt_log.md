@@ -326,3 +326,7 @@ ChatGPT incorporated the original demo into the current CodeLens portfolio entry
 > and also on the first attempt make a note it is loading the backend and is waking up but results will be soon or soemthing liek that just so users dont think its just not wokring
 
 ChatGPT compared the uploaded video with the linked-list renderer, reserved stable horizontal node positions across the trace, routed nonadjacent links above intervening nodes, added a regression test, and added backend startup/analysis status messages. AI-generated steps remain labeled as simulations.
+
+### AI responsiveness (ChatGPT)
+
+After testing two linked-list reversal examples, I observed long AI requests while built-in array execution worked. The Render logs showed an OpenAI connection failure; my API dashboard still showed available credit. I asked ChatGPT to reduce unnecessary AI output and add timeout feedback and a retry option. ChatGPT reduced the output budget, tightened the prompt, added a browser execution deadline and retry button, and added a regression test. This is not a guarantee of AI availability.
