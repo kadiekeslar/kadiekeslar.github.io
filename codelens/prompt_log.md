@@ -151,6 +151,8 @@
 
 
 
+The following later development prompts are reconstructed summaries from project records, not verbatim recovered transcripts.
+
 ### building the frontend
 
 > now that the backend is working lets start building the frontend
@@ -300,3 +302,12 @@
 > i want to see if the project can visualize code that would be useful in different areas of computer science and other subjects
 
 
+
+## final deployment and review (reconstructed summaries of ChatGPT requests)
+
+- preserve the four video examples while adding a general declarative SVG renderer for more insightful diagrams
+- fix unsupported-syntax fallback errors and make AI failures visible
+- replace the embedded Render page with the actual GitHub Pages frontend, keeping the free Render backend and server-side API key
+- review the repository, remove only confirmed unused placeholders, preserve contribution evidence, and fix failing tests
+
+ChatGPT made the related code and documentation changes. The generated simulations are not verified execution. The final review restored runtime diagnostics and language selection, and corrected the backend readiness check.
