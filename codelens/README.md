@@ -70,3 +70,56 @@ export OPENAI_API_KEY="your-api-key"
 The built-in execution engines can run without an API key.
 
 AI-generated simulations are labeled separately from actual interpreter traces and may contain inaccuracies. The GitHub Pages frontend connects to the Render backend, which may need to wake up after inactivity.
+
+
+### Here are the 4 code exmaples i used in my video
+
+
+class Node:
+    def __init__(self, value):
+        self.value = value
+        self.left = None
+        self.right = None
+
+root = Node(8)
+root.left = Node(4)
+root.right = Node(12)
+root.left.left = Node(2)
+root.left.right = Node(6)
+root.right.left = Node(10)
+root.right.right = Node(14)
+
+
+
+
+#include <vector>
+
+int main() {
+    std::vector<int> v{10,20,30};
+    v.push_back(40);
+    v.pop_back();
+    v[1] = 99;
+}
+
+
+
+
+class Node:
+    def __init__(self, value):
+        self.value = value
+        self.next = None
+
+head = Node(10)
+head.next = Node(30)
+new = Node(20)
+new.next = head.next
+head.next = new
+
+
+
+
+
+fun sum [] = 0
+  | sum (x::xs) = x + sum xs;
+
+val result = sum [2,3,4];
