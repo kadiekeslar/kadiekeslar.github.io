@@ -10,6 +10,26 @@ import { AiView, type AiDiagram, type AiCall } from "./visualization/AiView";
 import { Visualization } from "./visualization/Visualization";
 
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL ?? "";
+// Wake the free backend without blocking the editor or sending source code.
+async function waitForBackend(signal: AbortSignal) {
+  if (!API_BASE_URL) return;
+  const deadline = Date.now() + 120000;
+  while (Date.now() < deadline) {
+    try {
+      const response = await fetch(API_BASE_URL + "/api/health", {signal, cache:"no-store"});
+      if (response.ok && (await response.json()).status === "ready") return;
+    } catch (error) {
+      if (signal.aborted) throw error;
+    }
+    await new Promise<void>((resolve,reject)=>{
+      if(signal.aborted){reject(new DOMException("Aborted","AbortError"));return;}
+      const stop=()=>{clearTimeout(timer);reject(new DOMException("Aborted","AbortError"));};
+      const timer=setTimeout(()=>{signal.removeEventListener("abort",stop);resolve();},2000);
+      signal.addEventListener("abort",stop,{once:true});
+    });
+  }
+  throw new Error("The server is still waking up. Try Run again shortly.");
+}
 const initialCode = "values = [4, 8, 12]\nother = values\nother[1] = 10";
 
 export default function App() {
@@ -17,6 +37,7 @@ export default function App() {
   const [source, setSource] = useState(initialCode);
   const [trace, setTrace] = useState<ExecutionTrace | null>(null);
   const [loading, setLoading] = useState(false);
+  const [waking,setWaking] = useState(false);
   const [language, setLanguage] = useState<Language | null>(null);
   const [choices, setChoices] = useState<Language[]>([]);
   const [requestError, setRequestError] = useState<string | null>(null);
@@ -25,10 +46,14 @@ export default function App() {
   const playback = usePlayback(trace);
   const scene = useMemo(() => buildScene(trace), [trace]);
   const story = useMemo(() => explainStep(source, trace, playback.index, scene.labels), [source, trace, playback.index, scene]);
-  useEffect(() => () => { sequence.current++; request.current?.abort(); }, []);
+  useEffect(() => {
+    const warmup = new AbortController();
+    if(API_BASE_URL) waitForBackend(warmup.signal).catch(()=>{});
+    return () => { sequence.current++; request.current?.abort(); warmup.abort(); };
+  }, []);
   const changeSource = (text: string) => {
     sequence.current++; request.current?.abort();
-    setSource(text); setDiagram(null); setTrace(null); setLoading(false); setRequestError(null); setChoices([]); setLanguage(null);
+    setSource(text); setDiagram(null); setTrace(null); setLoading(false); setWaking(false); setRequestError(null); setChoices([]); setLanguage(null);
   };
   const run = async (selected?: Language) => {
     request.current?.abort();
@@ -36,6 +61,12 @@ export default function App() {
     const id = ++sequence.current;
     setLoading(true); setRequestError(null); setDiagram(null); setTrace(null); setChoices([]);
     try {
+      if(API_BASE_URL) {
+        setWaking(true);
+        await waitForBackend(controller.signal);
+        if(id!==sequence.current)return;
+        setWaking(false);
+      }
       let verified: ExecutionTrace | undefined;
       if (!selected) {
         try {
@@ -87,16 +118,17 @@ export default function App() {
         if (error instanceof LanguageChoiceError) setChoices(error.languages);
         else setRequestError(error instanceof TypeError ? "The execution server isn't responding. Check that Flask is running on port 5001, then try again." : error instanceof Error ? error.message : "This run couldn't be completed. Please try again.");
       }
-    } finally { if (id === sequence.current) setLoading(false); }
+    } finally { if (id === sequence.current) {setLoading(false);setWaking(false);} }
   };
   const snapshot = playback.snapshot;
   return <main className="app-shell">
     <header className="app-header"><a className="brand" href="./">codelens<span>.</span></a><span className="header-caption">See your code happen.</span></header>
     <div className="workspace">
       <section className="code-panel" aria-label="Code editor">
-        <div className="pane-heading"><h1>Code</h1><span className="language-status">{diagram ? diagram.language : language ? language === "cpp" ? "C++" : language === "python" ? "Python" : language.toUpperCase() : "Auto-detect language"}</span><button className="primary" disabled={loading} onClick={() => run()}>{loading ? "Analyzing…" : "Run"}</button></div>
+        <div className="pane-heading"><h1>Code</h1><span className="language-status">{diagram ? diagram.language : language ? language === "cpp" ? "C++" : language === "python" ? "Python" : language.toUpperCase() : "Auto-detect language"}</span><button className="primary" disabled={loading} onClick={() => run()}>{loading ? waking ? "Connecting…" : "Analyzing…" : "Run"}</button></div>
         <CodeEditor source={source} onChange={changeSource} line={snapshot?.line ?? null} error={snapshot?.event === "error"} />
         {choices.length > 0 && <div className="language-question" role="group" aria-label="Choose language"><p>This code fits more than one language. Which did you write?</p>{choices.map(item => <button key={item} onClick={() => run(item)}>{item === "cpp" ? "C++" : item === "python" ? "Python" : item.toUpperCase()}</button>)}</div>}
+        {waking && <p role="status" className="language-status">Connecting to the execution server. You can edit your code while it starts.</p>}
         {requestError && <p className="request-error" role="alert">{requestError}</p>}
       </section>
       <section className="stage-panel" aria-label="Visualization workspace">
