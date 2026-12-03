@@ -361,3 +361,8 @@ Final automated counts: 310 backend and 75 frontend tests, plus type checking an
 ## ChatGPT continuation — structural visualization
 
 User requested automatic tree/graph visualization and asked ChatGPT to continue directly after running out of Codex credit. ChatGPT added structure.ts, StructureView.tsx, automatic snapshot-based routing and focused tests. Existing learner interpreter files were not changed. Tree/chain classification is a shape-based presentation hint; cyclic or shared structures use a general graph. Native language execution, public deployment and browser verification remain pending. Tests added but not independently executed in this chat.
+
+
+### Custom educational visualization extension
+- User request: make the API produce insightful domain-specific graphs without manually fixing each example, while preserving the video examples.
+- ChatGPT implementation: added a bounded declarative SVG scene schema and renderer for custom educational illustrations; retained existing tree, list, vector and recursion renderers. Generated shapes are rendered as React elements, not executable markup. AI simulations remain unverified; custom layout and numerical accuracy require testing.
