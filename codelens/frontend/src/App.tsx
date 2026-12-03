@@ -71,10 +71,14 @@ export default function App() {
           setTrace({schemaVersion:1,status:"completed",snapshots,diagnostic:null});
           return;
         }
-        if(response.status!==503 && response.status!==404){
-          const body=await response.json().catch(()=>null);
-          setRequestError((body?.error?.message??"AI visualization unavailable.")+" Using the original execution engine.");
+        const body=await response.json().catch(()=>null);
+        const reason=body?.error?.message??`AI visualization unavailable (HTTP ${response.status}).`;
+        if(id!==sequence.current)return;
+        if(verified?.diagnostic?.code==="UNSUPPORTED_SYNTAX"){
+          setRequestError(reason+" Your program uses features outside the built-in interpreter. No visualization was generated; your code may still be valid.");
+          return;
         }
+        setRequestError(reason+" Showing the built-in interpreter result instead.");
       }
       result = verified ?? await executeCode(source, API_BASE_URL, controller.signal, selected ?? language ?? undefined);
       if (id === sequence.current) { setTrace(result); setLanguage(result.language ?? selected ?? null); }
