@@ -19,8 +19,8 @@ def obj(properties):
 S = {"type":"string"}
 N = {"type":"integer"}
 F = {"type":"number"}
-shape = obj({"id":S,"kind":{"type":"string","enum":["rect","circle","line","arrow","text","polyline"]},"x":F,"y":F,"w":F,"h":F,"text":S,"tone":{"type":"string","enum":["neutral","accent","active","done","muted","warning"]},"points":arr(obj({"x":F,"y":F}))})
 def arr(item): return {"type":"array","items":item}
+shape = obj({"id":S,"kind":{"type":"string","enum":["rect","circle","line","arrow","text","polyline"]},"x":F,"y":F,"w":F,"h":F,"text":S,"tone":{"type":"string","enum":["neutral","accent","active","done","muted","warning"]},"points":arr(obj({"x":F,"y":F}))})
 schema = obj({"language":S,"title":S,"assumptions":S,"sequentialCalls":{"type":"boolean"},"calls":arr(obj({"id":S,"parent":S,"label":S,"result":S,"side":{"type":"string","enum":["left","right","child","root"]},"enter":N,"exit":N,"entryLine":N,"returnLine":N})),"presentation":{"type":"string","enum":["sequence","sorting","divide_conquer","recursion","tree","graph","stack","queue","matrix","mapping","custom","other"]},"steps":arr(obj({
     "line":N,"explanation":S,"heading":S,"phase":{"type":"string","enum":["setup","action","finished"]},"nodes":arr(obj({"id":S,"label":S,"detail":S,"row":N,"column":N,"state":{"type":"string","enum":["normal","active","done"]}})),
     "edges":arr(obj({"from":S,"to":S,"label":S})),
