@@ -17,10 +17,6 @@ def create_app(test_config=None):
     app.register_blueprint(api, url_prefix="/api")
     app.add_url_rule("/api/visualize",view_func=visualize,methods=["POST"])
 
-    @app.get("/api/health")
-    def health():
-        return jsonify(status="ready")
-
     @app.after_request
     def allow_portfolio_origin(response):
         # The static portfolio frontend can call the API; the key stays here.
