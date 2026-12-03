@@ -92,3 +92,18 @@ it("reports a disconnected backend without making up frames", async () => {
   expect((await screen.findByRole("alert")).textContent).toContain("Flask is running");
   expect(screen.queryByTestId("variable-score")).toBeNull();
 });
+
+it("preserves source and offers retry when the AI endpoint times out", async () => {
+  const unsupported = {...fixtures.bounds_error.trace, diagnostic:{...fixtures.bounds_error.trace.diagnostic,code:"UNSUPPORTED_SYNTAX"}};
+  const fetchMock=vi.fn().mockImplementationOnce(()=>Promise.resolve(respond(unsupported)))
+    .mockImplementationOnce(()=>Promise.resolve(new Response(JSON.stringify({error:{message:"The AI service did not respond in time."}}),{status:502})))
+    .mockImplementation(()=>Promise.resolve(respond(fixtures.arrays.trace)));
+  vi.stubGlobal("fetch",fetchMock);render(<App/>);
+  fireEvent.change(screen.getByRole("textbox",{name:"Code"}),{target:{value:"class Node: pass"}});
+  run();
+  expect((await screen.findByRole("alert")).textContent).toContain("did not respond in time");
+  expect((screen.getByRole("textbox",{name:"Code"}) as HTMLTextAreaElement).value).toBe("class Node: pass");
+  fireEvent.click(screen.getByRole("button",{name:"Retry"}));
+  await screen.findByText("Nothing has run yet. Use Next to see the first instruction happen.");
+  expect(fetchMock).toHaveBeenCalledTimes(3);
+});
