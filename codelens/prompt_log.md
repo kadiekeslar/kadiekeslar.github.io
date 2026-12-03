@@ -301,32 +301,3 @@ The following later development prompts are reconstructed summaries from project
 >
 > i want to see if the project can visualize code that would be useful in different areas of computer science and other subjects
 
-
-
-## final deployment and review (reconstructed summaries of ChatGPT requests)
-
-- preserve the four video examples while adding a general declarative SVG renderer for more insightful diagrams
-- fix unsupported-syntax fallback errors and make AI failures visible
-- replace the embedded Render page with the actual GitHub Pages frontend, keeping the free Render backend and server-side API key
-- review the repository, remove only confirmed unused placeholders, preserve contribution evidence, and fix failing tests
-
-ChatGPT made the related code and documentation changes. The generated simulations are not verified execution. The final review restored runtime diagnostics and language selection, and corrected the backend readiness check.
-
-
-## Portfolio demo video — December 2, 2026
-
-User: “can you add this project to my portfolio and add the video” (`codelens-final.mp4`). Preserve the app and the demonstrated behavior.
-
-ChatGPT incorporated the original demo into the current CodeLens portfolio entry, preserving a concurrently added project entry and its GitHub Pages app link. Added a native video player, a poster extracted from the video, a direct Watch demo link, and a short contribution statement. The 79.32-second video was copied byte-for-byte without editing or transcoding. Only portfolio assets/markup and prompt/review documentation changed; no CodeLens application code changed.
-
-### final visual and loading refinements (ChatGPT)
-
-> is there anyway to make thsi look the way it does in the video
->
-> and also on the first attempt make a note it is loading the backend and is waking up but results will be soon or soemthing liek that just so users dont think its just not wokring
-
-ChatGPT compared the uploaded video with the linked-list renderer, reserved stable horizontal node positions across the trace, routed nonadjacent links above intervening nodes, added a regression test, and added backend startup/analysis status messages. AI-generated steps remain labeled as simulations.
-
-### AI responsiveness (ChatGPT)
-
-After testing two linked-list reversal examples, I observed long AI requests while built-in array execution worked. The Render logs showed an OpenAI connection failure; my API dashboard still showed available credit. I asked ChatGPT to reduce unnecessary AI output and add timeout feedback and a retry option. ChatGPT reduced the output budget, tightened the prompt, added a browser execution deadline and retry button, and added a regression test. This is not a guarantee of AI availability.
