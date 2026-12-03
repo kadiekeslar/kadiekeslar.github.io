@@ -61,6 +61,8 @@ export default function App() {
     const controller = new AbortController(); request.current = controller;
     const id = ++sequence.current;
     setLoading(true); setRequestError(null); setDiagram(null); setTrace(null); setChoices([]);
+    let deadline: ReturnType<typeof setTimeout> | undefined;
+    let timedOut = false;
     try {
       if(API_BASE_URL) {
         setWaking(true);
@@ -68,6 +70,8 @@ export default function App() {
         if(id!==sequence.current)return;
         setWaking(false); setStarting(false);
       }
+      // Bound the entire run after the server is awake, including network stalls.
+      deadline = setTimeout(() => { timedOut = true; controller.abort(); if(id === sequence.current) { sequence.current++; setLoading(false); setWaking(false); setRequestError("The visualization is taking too long. Your code is saved in the editor. Click Run to retry."); } }, 75000);
       let verified: ExecutionTrace | undefined;
       if (!selected) {
         try {
@@ -116,11 +120,11 @@ export default function App() {
       result = verified ?? await executeCode(source, API_BASE_URL, controller.signal, selected ?? language ?? undefined);
       if (id === sequence.current) { setTrace(result); setLanguage(result.language ?? selected ?? null); }
     } catch (error) {
-      if (id === sequence.current && !(error instanceof Error && error.name === "AbortError")) {
+      if (!timedOut && id === sequence.current && !(error instanceof Error && error.name === "AbortError")) {
         if (error instanceof LanguageChoiceError) setChoices(error.languages);
         else setRequestError(error instanceof TypeError ? "The execution server isn't responding. "+(API_BASE_URL?"Try Run again shortly.":"Check that Flask is running on port 5001, then try again.") : error instanceof Error ? error.message : "This run couldn't be completed. Please try again.");
       }
-    } finally { if (id === sequence.current) {setLoading(false);setWaking(false);} }
+    } finally { clearTimeout(deadline); if (id === sequence.current) {setLoading(false);setWaking(false);} }
   };
   const snapshot = playback.snapshot;
   return <main className="app-shell">
@@ -131,10 +135,10 @@ export default function App() {
         <CodeEditor source={source} onChange={changeSource} line={snapshot?.line ?? null} error={snapshot?.event === "error"} />
         {choices.length > 0 && <div className="language-question" role="group" aria-label="Choose language"><p>This code fits more than one language. Which did you write?</p>{choices.map(item => <button key={item} onClick={() => run(item)}>{item === "cpp" ? "C++" : item === "python" ? "Python" : item.toUpperCase()}</button>)}</div>}
         
-        {requestError && <p className="request-error" role="alert">{requestError}</p>}
+        {requestError && <div className="request-error"><p role="alert">{requestError}</p><button type="button" disabled={loading} onClick={() => run()}>Retry</button></div>}
       </section>
       <section className="stage-panel" aria-label="Visualization workspace">
-        {(starting || waking || loading) && <div role="status" className="backend-notice"><strong>{starting || waking ? "Waking up the backend…" : "Generating your visualization…"}</strong><span>{starting || waking ? "The free server may take a moment on the first visit. You can enter your code now; results will appear once the server is ready and your code runs." : "CodeLens is analyzing your code. More complex examples can take longer."}</span></div>}
+        {(starting || waking || loading) && <div role="status" className="backend-notice"><strong>{starting || waking ? "Waking up the backend…" : "Generating your visualization…"}</strong><span>{starting || waking ? "The free server may take a moment on the first visit. You can enter your code now; results will appear once the server is ready and your code runs." : "CodeLens is analyzing your code. AI simulations may take up to about a minute. You can edit your code to cancel this run."}</span></div>}
         {diagram ? <AiView diagram={diagram} index={playback.index}/> : <Visualization snapshot={snapshot} previous={playback.previous} scene={scene} language={trace?.language} />}
         <div className={`step-caption ${story.error ? "step-error" : ""}`} aria-live="polite"><span className="step-line">{snapshot?.line ? `Line ${snapshot.line}` : trace ? snapshot?.event === "complete" ? "Finished" : "Ready" : ""}</span><p>{diagram ? diagram.steps[playback.index]?.explanation : trace ? story.body : "Write code, run it, and step through what changes."}{story.error && <span className="error-hint">{snapshot?.diagnostic?.hint}</span>}</p>{trace?.diagnostic && snapshot?.event !== "error" && <button className="error-link" onClick={() => playback.goTo(playback.last)}>See error{trace.diagnostic.line ? ` on line ${trace.diagnostic.line}` : ""}</button>}</div>
         <ExecutionControls playback={playback} available={trace !== null} />
