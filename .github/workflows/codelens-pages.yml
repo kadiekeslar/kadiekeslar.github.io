@@ -1,0 +1,40 @@
+name: Build CodeLens Pages frontend
+on:
+  push:
+    branches: [main]
+    paths: [codelens/frontend/**, .github/workflows/codelens-pages.yml]
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: codelens-pages-build
+  cancel-in-progress: true
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: codelens/frontend/package-lock.json
+      - run: npm ci
+        working-directory: codelens/frontend
+      - run: npm run build
+        working-directory: codelens/frontend
+        env:
+          VITE_API_BASE_URL: https://codelens-kadiekeslar.onrender.com
+          CODELENS_BASE_PATH: ./ 
+      - name: Publish compiled files into existing project directory
+        run: |
+          cp codelens/frontend/dist/index.html codelens/index.html
+          mkdir -p codelens/assets
+          cp -r codelens/frontend/dist/assets/. codelens/assets/
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add codelens/index.html codelens/assets
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m "Build CodeLens static frontend"
+          git pull --rebase origin main
+          git push origin HEAD:main
