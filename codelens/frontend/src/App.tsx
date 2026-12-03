@@ -38,6 +38,7 @@ export default function App() {
   const [trace, setTrace] = useState<ExecutionTrace | null>(null);
   const [loading, setLoading] = useState(false);
   const [waking,setWaking] = useState(false);
+  const [starting,setStarting] = useState(Boolean(API_BASE_URL));
   const [language, setLanguage] = useState<Language | null>(null);
   const [choices, setChoices] = useState<Language[]>([]);
   const [requestError, setRequestError] = useState<string | null>(null);
@@ -48,7 +49,7 @@ export default function App() {
   const story = useMemo(() => explainStep(source, trace, playback.index, scene.labels), [source, trace, playback.index, scene]);
   useEffect(() => {
     const warmup = new AbortController();
-    if(API_BASE_URL) waitForBackend(warmup.signal).catch(()=>{});
+    if(API_BASE_URL) waitForBackend(warmup.signal).catch(()=>{}).finally(()=>{if(!warmup.signal.aborted)setStarting(false);});
     return () => { sequence.current++; request.current?.abort(); warmup.abort(); };
   }, []);
   const changeSource = (text: string) => {
@@ -65,7 +66,7 @@ export default function App() {
         setWaking(true);
         await waitForBackend(controller.signal);
         if(id!==sequence.current)return;
-        setWaking(false);
+        setWaking(false); setStarting(false);
       }
       let verified: ExecutionTrace | undefined;
       if (!selected) {
@@ -129,10 +130,11 @@ export default function App() {
         <div className="pane-heading"><h1>Code</h1><span className="language-status">{diagram ? diagram.language : language ? language === "cpp" ? "C++" : language === "python" ? "Python" : language.toUpperCase() : "Auto-detect language"}</span><button className="primary" disabled={loading} onClick={() => run()}>{loading ? waking ? "Connecting…" : "Analyzing…" : "Run"}</button></div>
         <CodeEditor source={source} onChange={changeSource} line={snapshot?.line ?? null} error={snapshot?.event === "error"} />
         {choices.length > 0 && <div className="language-question" role="group" aria-label="Choose language"><p>This code fits more than one language. Which did you write?</p>{choices.map(item => <button key={item} onClick={() => run(item)}>{item === "cpp" ? "C++" : item === "python" ? "Python" : item.toUpperCase()}</button>)}</div>}
-        {waking && <p role="status" className="language-status">Connecting to the execution server. You can edit your code while it starts.</p>}
+        
         {requestError && <p className="request-error" role="alert">{requestError}</p>}
       </section>
       <section className="stage-panel" aria-label="Visualization workspace">
+        {(starting || waking || loading) && <div role="status" className="backend-notice"><strong>{starting || waking ? "Waking up the backend…" : "Generating your visualization…"}</strong><span>{starting || waking ? "The free server may take a moment on the first visit. You can enter your code now; results will appear once the server is ready and your code runs." : "CodeLens is analyzing your code. More complex examples can take longer."}</span></div>}
         {diagram ? <AiView diagram={diagram} index={playback.index}/> : <Visualization snapshot={snapshot} previous={playback.previous} scene={scene} language={trace?.language} />}
         <div className={`step-caption ${story.error ? "step-error" : ""}`} aria-live="polite"><span className="step-line">{snapshot?.line ? `Line ${snapshot.line}` : trace ? snapshot?.event === "complete" ? "Finished" : "Ready" : ""}</span><p>{diagram ? diagram.steps[playback.index]?.explanation : trace ? story.body : "Write code, run it, and step through what changes."}{story.error && <span className="error-hint">{snapshot?.diagnostic?.hint}</span>}</p>{trace?.diagnostic && snapshot?.event !== "error" && <button className="error-link" onClick={() => playback.goTo(playback.last)}>See error{trace.diagnostic.line ? ` on line ${trace.diagnostic.line}` : ""}</button>}</div>
         <ExecutionControls playback={playback} available={trace !== null} />
