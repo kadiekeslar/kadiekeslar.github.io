@@ -69,7 +69,7 @@
 > dont move on to building the visual interface yet
 
 
-### Original request
+### next
 
 > now i want to start working on my part of the execution engine
 >
@@ -92,7 +92,7 @@
 > update the prompt log as we go
 
 
-### Original request
+### next
 
 > now test the rest of my expression evaluation code including variable reads, arithmetic, unary operations, arrays, and array indexing
 >
@@ -107,7 +107,7 @@
 > update the prompt log and commit the changes
 
 
-### Original request
+### next
 
 > i fixed all seven runtime helper calls to include the ast node
 >
@@ -120,7 +120,7 @@
 > update the prompt log and commit the test updates
 
 
-### Original request
+### next
 
 > i implemented basic variable assignments in statements.py
 >
@@ -133,7 +133,7 @@
 > explain any issues before changing my code and update the prompt log
 
 
-### Original request
+### next
 
 > i added support for array index assignments in statements.py
 >
