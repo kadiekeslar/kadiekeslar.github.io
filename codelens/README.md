@@ -16,15 +16,12 @@ I am most proud of seeing the entire project come together and actually produce 
 
 ## Use of AI
 
-I used [OpenAI Codex](https://openai.com/codex/) to help plan the project, build the frontend and backend, and create tests. I also used [ChatGPT](https://chatgpt.com/) to help me understand and modify the expression evaluation and assignment logic, debug issues, improve visualizations, and deploy the application.
+I used OpenAI Codex to help plan the project, build the frontend and backend, and create tests. I also used ChatGPT to help me understand and modify the expression evaluation and assignment logic, debug issues, improve visualizations, and deploy the application.
 
-I personally worked on portions of `expressions.py` and `statements.py` with AI assistance. More details are in my [prompt log](prompt_log.md) and [contribution record](docs/CONTRIBUTIONS.md).
+I personally worked on portions of `expressions.py` and `statements.py` with AI assistance.
 
-CodeLens also uses the [OpenAI API](https://platform.openai.com/docs/overview) to generate visualizations for code that the built-in execution engines do not support.
+CodeLens also uses the OpenAI API to generate visualizations for code that the built-in execution engines do not support.
 
-
-
-## AI-Generated Documentation
 
 ### Running Locally
 
@@ -67,12 +64,10 @@ To enable AI visualizations locally, set the following environment variable in t
 export OPENAI_API_KEY="your-api-key"
 ```
 
-The built-in execution engines can run without an API key.
-
-AI-generated simulations are labeled separately from actual interpreter traces and may contain inaccuracies. The GitHub Pages frontend connects to the Render backend, which may need to wake up after inactivity.
+The built-in execution engines can run without an API key. The GitHub Pages frontend connects to the Render backend, which may need to wake up after inactivity.
 
 
-### Four demo examples
+### Four examples used in my video 
 
 #### Python — binary tree
 
