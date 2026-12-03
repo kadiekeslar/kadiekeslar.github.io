@@ -1,5 +1,7 @@
 ## Purpose and scope
 
+## I Used ChatGPT to help me create this after I planned out what I wanted for my project
+
 Help someone with no coding experience see what their own program does. Show code on the left and the largest practical interactive SVG canvas on the right. Inputs and real execution decide the display; users do not choose concepts, structures, examples, modes, or visualization types.
 
 Current controls: Run, Play/Pause, Previous step, Next step, Restart, and a visible timeline. Keep only a short trace-derived explanation under the canvas. Small canvas zoom/focus aids and on-demand value inspection remain; remove lesson cards, example dropdowns, extra panels, marketing headings, and raw object IDs. Ask for a language only when detection is ambiguous. Editing cancels the old request and invalidates its trace.
