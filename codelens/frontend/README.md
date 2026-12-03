@@ -1,9 +1,18 @@
-# CodeLens React frontend
+# CodeLens frontend
 
-A minimal React/TypeScript workspace: editable source on the left, large SVG visualization on the right, one short trace-derived explanation, Run, Play/Pause, Previous/Next step, Restart and a timeline. No learning modes or example/structure selectors. Language routing is automatic; ambiguous source prompts for clarification. Small zoom/focus aids and selected-value inspection are available on demand.
+The React/TypeScript frontend sends code to the Flask API and displays execution snapshots or labeled AI simulations as interactive SVG diagrams.
 
-Use Node 24.15+ (or another version accepted by package.json). Run npm ci, start Flask on port 5001, then npm run dev here. Open http://127.0.0.1:5173/. Vite proxies /api; .env.example documents optional configuration. VITE_ values are public build-time data.
+See the [project README](../README.md) for local setup and the demo examples.
 
-Run npm run typecheck, npm test, and npm run build. Real Flask fixtures for Python/C/C++/SML are consumed by React and verified by backend tests. Coverage includes UI, detection ambiguity, stale requests, playback/timeline, explanations, stable nested/shared/cyclic memory, and arrow routing. The app never substitutes fake frames when the backend fails.
+## Main files
 
-visualization/layout.ts creates a stable scene plan from the whole run; renderers/ dispatches by actual heap kind. No tree/list classification is guessed from names. The frontend interprets no language itself. New languages reuse the same trace renderer. Public isolation/hosting and richer language/structure semantics remain future work; see ../SPEC.md and ../docs/REVIEW.md.
+- `src/App.tsx`: editor state, API requests, loading and error feedback.
+- `src/api/client.ts`: execution API client.
+- `src/playback/usePlayback.ts`: movement through saved steps.
+- `src/visualization/`: diagram layouts and SVG components.
+- `src/learning/explainStep.ts`: plain-language explanations for interpreter traces.
+- `tests/`: regression tests for API responses, playback, rendering and error handling.
+
+Run `npm run typecheck`, `npm test` and `npm run build` from this folder.
+
+GitHub Pages hosts the compiled frontend. Render hosts the Flask backend. `VITE_API_BASE_URL` is a public configuration value; the OpenAI key belongs only on the backend. AI diagrams are simulations, not independently verified execution.
